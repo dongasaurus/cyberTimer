@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cyber Timer preview</title>
+<meta name="claude:search" content="Live preview of a visual countdown timer card for Home Assistant. Three cards, plain, subtle cyberpunk and vibrant cyberpunk, show the same timer as a shrinking disc. Buttons start, pause and reset it, jump to each stage, and switch between dark and light mode.">
+<style>
+  :root {
+    color-scheme: dark;
+    --primary-background-color: #111111; --card-background-color: #1c1c1c;
+    --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b;
+    --divider-color: rgba(225,225,225,.12); --primary-color: #03a9f4;
+    --warning-color: #ffa600; --success-color: #43a047;
+  }
+  :root.light {
+    color-scheme: light;
+    --primary-background-color: #fafafa; --card-background-color: #ffffff;
+    --primary-text-color: #212121; --secondary-text-color: #727272;
+    --divider-color: rgba(0,0,0,.12);
+  }
+  * { box-sizing: border-box; min-width: 0; }
+  body {
+    margin: 0; padding: 16px; font: 16px/1.5 Roboto, system-ui, sans-serif;
+    color: var(--primary-text-color); background: var(--primary-background-color);
+  }
+  main { max-width: 1160px; margin: auto; }
+  h1 { font-size: 24px; margin: 0 0 12px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .bar button {
+    min-height: 44px; padding: 0 14px; font: inherit; color: inherit; cursor: pointer;
+    background: var(--card-background-color); border: 1px solid var(--divider-color); border-radius: 8px;
+  }
+  .bar button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px 16px; align-items: start; }
+  .cards h2 { font-size: 14px; font-weight: 500; margin: 0 0 8px; color: var(--secondary-text-color); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Same timer, three themes</h1>
+  <div class="bar" id="bar">
+    <button data-at="600">Ready</button>
+    <button data-at="435">Running</button>
+    <button data-at="95">Almost done</button>
+    <button data-at="4">Last 4 seconds</button>
+    <button id="mode">Light mode</button>
+  </div>
+  <div class="cards" id="cards"></div>
+</main>
+<script>
+// Stand-ins for the parts Home Assistant normally provides.
+customElements.define('ha-card', class extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).innerHTML = `<style>:host{display:block;box-sizing:border-box;
+      background:var(--card-background-color);border:1px solid var(--divider-color);border-radius:12px}</style><slot></slot>`;
+  }
+});
+customElements.define('ha-icon', class extends HTMLElement {
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).innerHTML = `<style>:host{display:inline-flex;width:24px;height:24px}</style>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>`;
+  }
+});
+</script>
+<script type="module" src="../dist/cyber-timer-card.js"></script>
+<script type="module">
+const DURATION = 600;
+const hms = (s) => [s / 3600, (s % 3600) / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
+let left = DURATION, endsAt = 0, state = 'idle', darkMode = true, timeout;
+
+const cards = [
+  ['home-assistant', 'Home Assistant'],
+  ['subtle-cyberpunk', 'Subtle Cyberpunk'],
+  ['vibrant-cyberpunk', 'Vibrant Cyberpunk'],
+].map(([theme, title]) => {
+  const section = document.createElement('section');
+  const h2 = document.createElement('h2');
+  h2.textContent = title;
+  const card = document.createElement('cyber-timer-card');
+  card.setConfig({ entity: 'timer.demo', theme });
+  section.append(h2, card);
+  document.getElementById('cards').append(section);
+  return card;
+});
+
+function push() {
+  const attributes = { friendly_name: 'Story time', duration: hms(DURATION) };
+  if (state === 'active') attributes.finishes_at = new Date(endsAt).toISOString();
+  if (state === 'paused') attributes.remaining = hms(left);
+  const hass = { states: { 'timer.demo': { state, attributes } }, themes: { darkMode }, callService };
+  for (const card of cards) card.hass = hass;
+}
+function run(seconds) {
+  clearTimeout(timeout);
+  left = seconds; endsAt = Date.now() + seconds * 1000; state = 'active';
+  timeout = setTimeout(() => { state = 'idle'; left = DURATION; push(); }, seconds * 1000);
+  push();
+}
+function callService(_, service) {
+  if (service === 'start') return run(state === 'paused' ? left : DURATION);
+  clearTimeout(timeout);
+  if (service === 'pause') { left = (endsAt - Date.now()) / 1000; state = 'paused'; }
+  if (service === 'cancel') { left = DURATION; state = 'idle'; }
+  push();
+}
+document.getElementById('bar').addEventListener('click', ({ target }) => {
+  if (target.dataset.at === '600') {
+    if (state === 'idle') for (const card of cards) card._finished = false;
+    callService('timer', 'cancel');
+  } else if (target.dataset.at) run(Number(target.dataset.at));
+  if (target.id === 'mode') {
+    darkMode = !darkMode;
+    document.documentElement.classList.toggle('light', !darkMode);
+    target.textContent = darkMode ? 'Light mode' : 'Dark mode';
+    push();
+  }
+});
+run(435);
+</script>
+</body>
+</html>
