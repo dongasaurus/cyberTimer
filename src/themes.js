@@ -11,8 +11,13 @@ export const THEMES = {
 
 export const DEFAULT_THEME = 'home-assistant';
 
+/** The classes that switch the colours and corners below on. */
+export const themeClasses = (theme, hass) =>
+  [theme, THEMES[theme].cut ? 'cut' : '', hass.themes?.darkMode ? 'dark' : 'light'].join(' ');
+
 export const themeTokens = css`
   .home-assistant {
+    --divider: var(--edge);
     --tile: var(--ha-card-background, var(--card-background-color, #fff));
     --edge: var(--divider-color, #e0e0e0);
     --text: var(--primary-text-color, #212121);
@@ -42,6 +47,7 @@ export const themeTokens = css`
     --hand: var(--accent);
     --primary-fill: var(--tile);
     --control-edge: var(--edge);
+    --divider: var(--edge);
     --value-size: 34px;
   }
   .subtle-cyberpunk.light {
@@ -72,6 +78,7 @@ export const themeTokens = css`
     --primary-fill: #ff2bd6;
     --primary-text: #160a2b;
     --primary-edge: #ff2bd6;
+    --divider: #4a2a80;
     --control-edge: #8f66d9; /* quieter than the frame, so Start stands out */
     --line: 2px;
     --value-size: 40px;
@@ -93,7 +100,7 @@ export const themeTokens = css`
 
 // Top right and bottom left shaved at 45 degrees, with a border that follows the cut.
 export const cutCorners = css`
-  .cut,
+  .cut.tile,
   .cut .field,
   .cut button:not(.plain) {
     --c: var(--cut-size);
@@ -109,7 +116,7 @@ export const cutCorners = css`
   .cut button:not(.plain) { --c: var(--button-cut); }
   .cut .field,
   .cut button { --edge: var(--control-edge); }
-  .cut::after,
+  .cut.tile::after,
   .cut .field::after,
   .cut button:not(.plain)::after {
     content: '';

@@ -6,10 +6,20 @@ import { THEMES } from '../src/themes.js';
 const START = Date.parse('2026-01-01T10:00:00Z');
 let card, callService, saved, watchers;
 
-const show = async (state, extra = {}) => {
-  card.hass = { states: { 'timer.t': { state, attributes: { duration: '0:10:00', friendly_name: 'Bath', ...extra } } }, callService, callWS, connection };
-  await card.updateComplete;
+const rows = () => [...card.shadowRoot.querySelectorAll('cyber-timer-row')];
+const settle = async () => {
+  for (let i = 0; i < 2; i++) {
+    await card.updateComplete;
+    await Promise.all(rows().map((row) => row.updateComplete));
+  }
 };
+const helper = (state, extra) => ({ state, attributes: { duration: '0:10:00', friendly_name: 'Bath', ...extra } });
+const showAll = async (states) => {
+  card.hass = { states, callService, callWS, connection };
+  await settle();
+};
+const show = (state, extra) => showAll({ 'timer.t': helper(state, extra) });
+const query = (selector, row = 0) => rows()[row].shadowRoot.querySelector(selector);
 const connection = {
   subscribeMessage: async (callback) => {
     watchers.add(callback);
@@ -22,17 +32,17 @@ const callWS = vi.fn(async ({ value }) => {
   for (const callback of watchers) callback({ value });
 });
 const active = (seconds) => show('active', { finishes_at: new Date(Date.now() + seconds * 1000).toISOString() });
-const text = (selector) => card.shadowRoot.querySelector(selector)?.textContent.trim();
-const press = async (label) => {
-  [...card.shadowRoot.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === label).click();
-  await card.updateComplete;
+const text = (selector, row) => query(selector, row)?.textContent.trim();
+const press = async (label, row = 0) => {
+  [...rows()[row].shadowRoot.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === label).click();
+  await settle();
 };
-const minutes = () => card.shadowRoot.querySelector('.stepper input').value;
+const minutes = (row) => query('.stepper input', row).value;
 const type = async (selector, value, event = 'change') => {
-  const input = card.shadowRoot.querySelector(selector);
+  const input = query(selector);
   input.value = value;
   input.dispatchEvent(new Event(event));
-  await card.updateComplete;
+  await settle();
 };
 const setup = (config = {}) => {
   card = document.createElement('cyber-timer-card');
@@ -60,13 +70,13 @@ describe('stages', () => {
     await active(600);
     expect(text('.label')).toBe('Time left');
     vi.advanceTimersByTime(490_000);
-    await card.updateComplete;
+    await settle();
     expect([text('.label'), text('.value')]).toEqual(['Almost done', '2 min']);
     vi.advanceTimersByTime(110_000);
     await show('idle');
     expect(text('.value')).toBe('All done');
-    expect(card.shadowRoot.querySelector('.tick')).not.toBeNull();
-    expect(card.shadowRoot.querySelector('.wedge').getAttribute('stroke-dasharray')).toBe('0.000 100');
+    expect(query('.tick')).not.toBeNull();
+    expect(query('.wedge').getAttribute('stroke-dasharray')).toBe('0.000 100');
   });
 
   it('does not say "All done" when the timer was reset early', async () => {
@@ -121,7 +131,7 @@ describe('buttons', () => {
   it('can be hidden', async () => {
     card.setConfig({ entity: 'timer.t', display_only: true });
     await show('idle');
-    expect(card.shadowRoot.querySelector('button')).toBeNull();
+    expect(query('button')).toBeNull();
   });
 });
 
@@ -157,13 +167,13 @@ describe('setting the time on the card', () => {
     card.remove();
     setup();
     await show('idle');
-    await card.updateComplete;
+    await settle();
     expect(minutes()).toBe('13');
   });
 
   it('is only possible before the countdown begins', async () => {
     await active(300);
-    expect(card.shadowRoot.querySelector('.stepper, .presets, .plain')).toBeNull();
+    expect(query('.stepper, .presets, .plain')).toBeNull();
   });
 
   it('stops listening for saved settings when removed', async () => {
@@ -175,12 +185,74 @@ describe('setting the time on the card', () => {
   });
 });
 
+describe('several timers', () => {
+  const three = (first = helper('idle')) => ({ 'timer.a': first, 'timer.b': helper('idle', { duration: '0:02:00' }), 'timer.c': helper('idle') });
+  beforeEach(() => card.setConfig({ entities: ['timer.a', 'timer.b', 'timer.c'] }));
+
+  it('waits in short lines with the time and Start', async () => {
+    await showAll(three());
+    expect(rows()).toHaveLength(3);
+    expect(rows().map((_, i) => text('.short .value', i))).toEqual(['10 min', '2 min', '10 min']);
+    expect(query('.stepper', 1)).toBeNull();
+    await press('Start', 1);
+    expect(callService).toHaveBeenCalledWith('timer', 'start', { entity_id: 'timer.b', duration: '0:02:00' });
+  });
+
+  it('opens one at a time to set the time', async () => {
+    await showAll(three());
+    await press('10 min, change time', 0);
+    await press('15 minutes', 0);
+    await press('2 min, change time', 1);
+    expect(text('.short .value', 0)).toBe('15 min');
+    expect(minutes(1)).toBe('2');
+    await press('Close', 1);
+    expect(query('.stepper', 1)).toBeNull();
+  });
+
+  it('shows a running timer full size and leaves the others alone', async () => {
+    await showAll(three());
+    await press('10 min, change time', 0);
+    await showAll(three(helper('active', { finishes_at: new Date(Date.now() + 300_000).toISOString() })));
+    expect(rows().map((_, i) => Boolean(query('.short', i)))).toEqual([false, true, true]);
+    expect([text('.label', 0), text('.value', 0)]).toEqual(['Time left', '5 min']);
+    await showAll(three());
+    expect(query('.short', 0)).not.toBeNull(); // closed again, not left open
+  });
+
+  it('saves each time separately', async () => {
+    await showAll(three());
+    await press('2 min, change time', 1);
+    await press('5 minutes', 1);
+    vi.advanceTimersByTime(400);
+    expect(callWS.mock.calls.map(([message]) => [message.key, message.value])).toEqual([['cyber-timer-card.timer.b', { seconds: 300 }]]);
+  });
+
+  it('keeps going when one timer is missing', async () => {
+    const { 'timer.b': gone, ...rest } = three();
+    await showAll(rest);
+    expect(text('.missing', 1)).toContain('timer.b');
+    expect(text('.short .value', 2)).toBe('10 min');
+  });
+
+  it('names each group for screen readers, even with titles off', async () => {
+    await showAll(three());
+    expect(query('.row', 0).getAttribute('aria-label')).toBe('Bath');
+    expect(query('.name', 0)).toBeNull();
+  });
+
+  it('shows a timer listed twice only once', async () => {
+    card.setConfig({ entities: ['timer.a', 'timer.a'] });
+    await showAll(three());
+    expect(rows()).toHaveLength(1);
+  });
+});
+
 describe('title', () => {
   it('is off by default, even when the helper has a name', async () => {
     await show('idle');
-    expect(card.shadowRoot.querySelector('h2')).toBeNull();
+    expect(query('h2')).toBeNull();
     await active(300);
-    expect(card.shadowRoot.querySelector('header')).toBeNull();
+    expect(query('header')).toBeNull();
   });
 
   it('can be added, changed and removed on the card', async () => {
@@ -193,27 +265,46 @@ describe('title', () => {
     await show('idle');
     await press('Change title');
     await type('.title-field input', '', 'blur');
-    expect(card.shadowRoot.querySelector('h2')).toBeNull();
+    expect(query('h2')).toBeNull();
     expect(callWS).not.toHaveBeenCalled(); // still inside the 400 ms wait
     card.remove(); // leaving the page saves straight away
     expect(saved).toEqual({ title: '' });
   });
 
-  it('keeps the old title on Escape', async () => {
-    card.setConfig({ entity: 'timer.t', name: 'Story' });
+  it('saves on Enter without reopening the editor', async () => {
     await show('idle');
+    await press('Add a title');
+    const input = query('.title-field input');
+    input.value = 'Bath';
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+    input.dispatchEvent(enter);
+    await settle();
+    expect(enter.defaultPrevented).toBe(true);
+    expect(text('h2')).toBe('Bath');
+  });
+
+  it('keeps the old title on Escape', async () => {
+    saved = { title: 'Story' };
+    await show('idle');
+    await settle();
     await press('Change title');
-    const input = card.shadowRoot.querySelector('.title-field input');
+    const input = query('.title-field input');
     input.value = 'Oops';
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    await card.updateComplete;
+    await settle();
     expect(text('h2')).toBe('Story');
+  });
+
+  it('can come from the timer names instead', async () => {
+    card.setConfig({ entity: 'timer.t', show_names: true });
+    await show('idle');
+    expect(text('h2')).toBe('Bath');
   });
 
   it('editing can be switched off', async () => {
     card.setConfig({ entity: 'timer.t', lock_title: true });
     await show('idle');
-    expect(card.shadowRoot.querySelector('.plain')).toBeNull();
+    expect(query('.plain')).toBeNull();
   });
 });
 
@@ -224,7 +315,7 @@ describe('themes', () => {
       card.setConfig({ entity: 'timer.t', theme });
       await active(300);
       expect(card.shadowRoot.querySelector('ha-card').classList.contains(theme)).toBe(true);
-      seen.push(card.shadowRoot.querySelector('ha-card').textContent.replace(/\s+/g, ' '));
+      seen.push(query('.row').textContent.replace(/\s+/g, ' '));
     }
     expect(new Set(seen).size).toBe(1);
   });
@@ -237,8 +328,8 @@ describe('themes', () => {
 
   it('new cards start with every value the settings form shows', () => {
     const stub = customElements.get('cyber-timer-card').getStubConfig({ states: { 'light.a': {}, 'timer.t': {} } });
-    expect(stub).toMatchObject({ entity: 'timer.t', theme: 'home-assistant', presets: ['5', '10', '15', '30'], notice_percent: 20 });
-    expect(stub).not.toHaveProperty('name');
+    expect(stub).toMatchObject({ entities: ['timer.t'], theme: 'home-assistant', presets: ['5', '10', '15', '30'], notice_percent: 20 });
+    expect(stub).not.toHaveProperty('show_names');
   });
 
   it('reject bad config with a clear message', () => {

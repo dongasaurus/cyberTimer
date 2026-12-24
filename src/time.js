@@ -39,6 +39,12 @@ export const clampMinutes = (minutes) => Math.min(MAX_MINUTES, Math.max(0.1, min
 /** 600 to "10", 90 to "1.5". */
 export const minutesText = (seconds) => String(Number((seconds / 60).toFixed(2)));
 
+/** A time that is set but not started: exact, never rounded. 90 to "1.5 min". */
+export function formatSetTime(seconds, format) {
+  if (format !== 'clock' && seconds > 60 && seconds < 7200 && seconds % 60) return `${minutesText(seconds)} min`;
+  return formatTime(seconds, format);
+}
+
 /** The next whole minute up or down, never below one. */
 export function stepSeconds(seconds, direction) {
   const minutes = seconds / 60;

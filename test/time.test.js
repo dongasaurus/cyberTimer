@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dialMarks, formatTime, minutesText, parseDuration, parsePresets, remainingSeconds, stepSeconds, toDuration } from '../src/time.js';
+import { dialMarks, formatSetTime, formatTime, minutesText, parseDuration, parsePresets, remainingSeconds, stepSeconds, toDuration } from '../src/time.js';
 
 describe('parseDuration', () => {
   it.each([['0:10:00', 600], ['01:02:03', 3723], ['1 day, 2:00:00', 93600], ['0:00:07.5', 7.5], [undefined, 0], ['junk', 0]])(
@@ -42,6 +42,8 @@ describe('dialMarks', () => {
 describe('setting the time', () => {
   it.each([[600, 1, 660], [600, -1, 540], [90, 1, 120], [90, -1, 60], [30, 1, 60], [60, -1, 60], [86400, 1, 86400]])(
     'step %s by %s -> %s', (s, direction, next) => expect(stepSeconds(s, direction)).toBe(next));
+  it.each([[600, '10 min'], [90, '1.5 min'], [60, '1 min'], [30, '30 sec'], [9000, '2 h 30 min']])(
+    'a waiting timer shows %s sec exactly, as %s', (s, text) => expect(formatSetTime(s, 'minutes')).toBe(text));
   it.each([[600, '10'], [90, '1.5'], [100, '1.67']])('%s sec shows as %s min', (s, text) => expect(minutesText(s)).toBe(text));
   it.each([[90, '0:01:30'], [600, '0:10:00'], [7265, '2:01:05']])('%s -> %s', (s, text) => expect(toDuration(s)).toBe(text));
   it('reads quick times from a list, text or the editor', () => {

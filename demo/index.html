@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyber Timer preview</title>
-<meta name="claude:search" content="Live preview of a visual countdown timer card for Home Assistant. Three horizontal cards, plain, subtle cyberpunk and vibrant cyberpunk, show the same timer as a shrinking disc. The time is set on the card with plus and minus, quick times or typing, a title is optional, and buttons jump to each stage or switch between dark and light mode.">
+<meta name="claude:search" content="Live preview of a visual countdown timer card for Home Assistant. Three cards, plain, subtle cyberpunk and vibrant cyberpunk, show the same three timers as shrinking discs. Tap a time to set it with plus and minus, quick times or typing, and add a title if wanted. Buttons jump the first timer to each stage, show one timer or three, or switch between dark and light mode.">
 <style>
   :root {
     color-scheme: dark;
@@ -38,12 +38,13 @@
 </head>
 <body>
 <main>
-  <h1>Same timer, three themes</h1>
+  <h1>Same timers, three themes</h1>
   <div class="bar" id="bar">
     <button data-left="1">Ready</button>
     <button data-left="0.72">Running</button>
     <button data-left="0.15">Almost done</button>
     <button data-left="0">Last 4 seconds</button>
+    <button id="count">One timer</button>
     <button id="mode">Light mode</button>
   </div>
   <div class="cards" id="cards"></div>
@@ -67,23 +68,26 @@ customElements.define('ha-icon', class extends HTMLElement {
 </script>
 <script type="module" src="../dist/cyber-timer-card.js"></script>
 <script type="module">
-// A pretend Home Assistant with one timer. All three cards share it, and share the saved time and title.
-const HELPER = 600;
+// A pretend Home Assistant. The three cards share its timers, and the saved times and titles.
 const hms = (s) => [s / 3600, (s % 3600) / 60, s % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
 const parse = (text) => text.split(':').reduce((sum, n) => sum * 60 + Number(n), 0);
-let duration = HELPER, left = 0, endsAt = 0, state = 'idle', darkMode = true, timeout, saved = null;
-const watchers = new Set();
+const timers = Object.fromEntries([['timer.one', 600], ['timer.two', 120], ['timer.three', 900]].map(
+  ([id, normal]) => [id, { normal, duration: normal, state: 'idle', left: 0, endsAt: 0 }]));
+const ids = Object.keys(timers);
+const saved = {}, watchers = new Set();
+let darkMode = true, one = false;
 
 const connection = {
-  subscribeMessage: async (callback) => {
-    watchers.add(callback);
-    callback({ value: saved });
-    return () => watchers.delete(callback);
+  subscribeMessage: async (callback, { key }) => {
+    const watcher = { key, callback };
+    watchers.add(watcher);
+    callback({ value: saved[key] });
+    return () => watchers.delete(watcher);
   },
 };
-const callWS = async ({ value }) => {
-  saved = value;
-  for (const callback of watchers) callback({ value });
+const callWS = async ({ key, value }) => {
+  saved[key] = value;
+  for (const watcher of watchers) if (watcher.key === key) watcher.callback({ value });
 };
 
 const cards = [
@@ -95,45 +99,58 @@ const cards = [
   const h2 = document.createElement('h2');
   h2.textContent = title;
   const card = document.createElement('cyber-timer-card');
-  card.setConfig({ entity: 'timer.demo', theme });
+  card.theme = theme;
   section.append(h2, card);
   document.getElementById('cards').append(section);
   return card;
 });
+const configure = () => cards.forEach((card) => card.setConfig({ entities: one ? ids.slice(0, 1) : ids, theme: card.theme }));
 
 function push() {
-  const attributes = { duration: hms(state === 'idle' ? HELPER : duration) };
-  if (state === 'active') attributes.finishes_at = new Date(endsAt).toISOString();
-  if (state === 'paused') attributes.remaining = hms(left);
-  const hass = { states: { 'timer.demo': { state, attributes } }, themes: { darkMode }, callService, callWS, connection };
-  for (const card of cards) card.hass = hass;
+  const states = {};
+  for (const [id, t] of Object.entries(timers)) {
+    const attributes = { duration: hms(t.state === 'idle' ? t.normal : t.duration) };
+    if (t.state === 'active') attributes.finishes_at = new Date(t.endsAt).toISOString();
+    if (t.state === 'paused') attributes.remaining = hms(t.left);
+    // Like Home Assistant, reuse the object while nothing about it changed.
+    if (JSON.stringify(t.shown) !== JSON.stringify({ state: t.state, attributes })) t.shown = { state: t.state, attributes };
+    states[id] = t.shown;
+  }
+  for (const card of cards) card.hass = { states, themes: { darkMode }, callService, callWS, connection };
 }
-function run(seconds) {
-  clearTimeout(timeout);
-  endsAt = Date.now() + seconds * 1000;
-  state = 'active';
-  timeout = setTimeout(() => { state = 'idle'; push(); }, seconds * 1000);
+function run(t, seconds) {
+  clearTimeout(t.timeout);
+  t.endsAt = Date.now() + seconds * 1000;
+  t.state = 'active';
+  t.timeout = setTimeout(() => { t.state = 'idle'; push(); }, seconds * 1000);
   push();
 }
-function callService(_, service, data = {}) {
+function callService(_, service, { entity_id: id, duration }) {
+  const t = timers[id];
   if (service === 'start') {
-    if (state === 'paused') return run(left);
-    duration = data.duration ? parse(data.duration) : HELPER;
-    return run(duration);
+    if (t.state === 'paused') return run(t, t.left);
+    t.duration = duration ? parse(duration) : t.normal;
+    return run(t, t.duration);
   }
-  clearTimeout(timeout);
-  if (service === 'pause') { left = (endsAt - Date.now()) / 1000; state = 'paused'; }
-  if (service === 'cancel') state = 'idle';
+  clearTimeout(t.timeout);
+  if (service === 'pause') { t.left = (t.endsAt - Date.now()) / 1000; t.state = 'paused'; }
+  if (service === 'cancel') t.state = 'idle';
   push();
 }
 document.getElementById('bar').addEventListener('click', ({ target }) => {
   const part = target.dataset.left;
   if (part === '1') {
-    for (const card of cards) card._finished = false;
-    callService('timer', 'cancel');
+    for (const id of ids) callService('timer', 'cancel', { entity_id: id });
+    for (const card of cards) for (const row of card.shadowRoot.querySelectorAll('cyber-timer-row')) row._finished = false;
   } else if (part) {
-    if (state === 'idle') duration = saved?.seconds ?? HELPER;
-    run(Number(part) * duration || 4);
+    const t = timers[ids[0]];
+    if (t.state === 'idle') t.duration = saved[`cyber-timer-card.${ids[0]}`]?.seconds ?? t.normal;
+    run(t, Number(part) * t.duration || 4);
+  }
+  if (target.id === 'count') {
+    one = !one;
+    target.textContent = one ? 'Three timers' : 'One timer';
+    configure();
   }
   if (target.id === 'mode') {
     darkMode = !darkMode;
@@ -142,6 +159,7 @@ document.getElementById('bar').addEventListener('click', ({ target }) => {
     push();
   }
 });
+configure();
 push();
 </script>
 </body>

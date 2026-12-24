@@ -2,6 +2,8 @@
 
 A calm visual countdown for Home Assistant. A disc shrinks as time passes, so a child can see how much is left without reading a clock. The card is always horizontal: picture on the left, words and buttons on the right.
 
+One card can hold several timers. Waiting timers are one short line each. A running timer grows to full size, so it stands out.
+
 Built for children who benefit from visual timers, including autistic children:
 
 - No flashing, no sound, no red. "Almost done" is orange, "All done" is a green tick.
@@ -12,10 +14,11 @@ Built for children who benefit from visual timers, including autistic children:
 
 No edit mode needed. Before the countdown begins:
 
+- **Several timers:** tap a timer's time to open it. Only one is open at once.
 - **Time:** tap a quick time, tap − or +, or tap the number and type (`0.5` is 30 seconds).
 - **Title:** off by default. Tap the pencil to add, change or remove one.
 
-Both are remembered for the Home Assistant login that set them. Each card shows one timer, so add a card per timer.
+Both are remembered for the Home Assistant login that set them.
 
 ## Themes
 
@@ -29,10 +32,10 @@ All colours, the font and the corner sizes live in `src/themes.js`.
 
 ## Install
 
-1. In Home Assistant, make a timer: **Settings > Devices & services > Helpers > Timer**.
+1. In Home Assistant, make one or more timers: **Settings > Devices & services > Helpers > Timer**.
 2. Copy `dist/cyber-timer-card.js` to `/config/www/`.
 3. **Settings > Dashboards > Resources > Add**: `/local/cyber-timer-card.js`, type **JavaScript module**.
-4. Edit a dashboard, add **Cyber Timer Card**, and pick your timer and theme.
+4. Edit a dashboard, add **Cyber Timer Card**, and pick your timers and theme. Drag to reorder them.
 
 ## Options
 
@@ -40,16 +43,23 @@ All of these are in the visual editor.
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `entity` | required | The `timer.*` helper to show |
+| `entities` | required | The `timer.*` helpers to show, in order |
 | `theme` | `home-assistant` | See above |
 | `presets` | `[5, 10, 15, 30]` | Quick times in minutes. `[]` hides them |
-| `name` | none | Title, until one is set on the card |
-| `icon` | from the timer | Shown beside a title |
-| `lock_title` | `false` | `true` hides the pencil |
+| `show_names` | `false` | `true` uses each timer's name as its title, until one is set on the card |
+| `lock_title` | `false` | `true` stops titles being changed on the card |
 | `time_format` | `minutes` | `minutes`, `clock` (7:42) or `none` (picture only) |
 | `notice_percent` | `20` | When "Almost done" starts. `0` turns it off |
 | `done_text` | `All done` | Words shown at the end |
 | `display_only` | `false` | `true` hides all buttons |
+
+```yaml
+type: custom:cyber-timer-card
+theme: subtle-cyberpunk
+entities:
+  - timer.story
+  - timer.bath
+```
 
 ## Develop
 
