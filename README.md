@@ -51,5 +51,5 @@ npm run demo   # then open http://localhost:8000/demo/
 
 ## Credits
 
-Inspired by [ha-visual-timer-card](https://github.com/sdunster/ha-visual-timer-card) and [visual-countdown](https://github.com/minthemiddle/visual-countdown). No code was copied.
+Inspired by [ha-visual-timer-card](https://github.com/sdunster/ha-visual-timer-card), [visual-countdown](https://github.com/minthemiddle/visual-countdown) and [visualtimer.com](https://visualtimer.com/). No code was copied.
 Font: Chakra Petch, SIL Open Font License 1.1, embedded so nothing loads from the internet.
