@@ -302,15 +302,16 @@ class CyberTimerCard extends LitElement {
   }
 
   _timeSetter(seconds) {
+    const text = minutesText(seconds);
     const setTo = (next) => this._set({ seconds: next });
     return html`<div class="stepper">
         <button aria-label="One minute less" ?disabled=${seconds <= 60} @click=${() => setTo(stepSeconds(seconds, -1))}>
           ${drawn('minus')}
         </button>
-        <label class="field">
+        <label class=${text.length > 3 ? 'field long' : 'field'}>
           <input
             type="number" inputmode="decimal" step="any" min="0.1" max=${MAX_MINUTES} aria-label="Minutes"
-            .value=${live(minutesText(seconds))}
+            .value=${live(text)}
             @focus=${(e) => e.target.select()}
             @keydown=${(e) => e.key === 'Enter' && e.target.blur()}
             @change=${this._typedMinutes}
@@ -629,12 +630,19 @@ class CyberTimerCard extends LitElement {
         .hand { transition: transform 0.25s linear; }
       }
 
-      @container (max-width: 320px) {
+      /* Phones: make room so a time such as 120 is never cut off. */
+      @container (max-width: 439px) {
+        .stepper button { flex-basis: 40px; }
+        .stepper .field { gap: 2px; padding: 0; font-size: 12px; }
+        .stepper input { font-size: 18px; }
+        .stepper .long input { font-size: 15px; }
+      }
+      @container (max-width: 345px) {
         .layout {
           grid-template-columns: 34cqi minmax(0, 1fr);
           gap: 10px;
         }
-        .stepper button { flex-basis: 38px; }
+        .stepper button { flex-basis: 34px; }
         .presets button { min-width: 28px; padding: 0; }
         .controls button { font-size: 15px; padding: 0 2px; }
       }

@@ -182,29 +182,29 @@ var Xt=Object.defineProperty;var _t=(s,t,e)=>t in s?Xt(s,t,{enumerable:!0,config
       ${t&&!this._config.lock_title?m`<button class="plain" aria-label=${e?"Change title":"Add a title"} @click=${this._editTitle}>
             ${dt("pencil")}
           </button>`:c}
-    </header>`}async _editTitle(){this._editingTitle=!0,await this.updateComplete,this.renderRoot.querySelector(".title-field input")?.select()}_titleKey(t){t.key==="Escape"&&(this._editingTitle=!1),t.key==="Enter"&&t.target.blur()}_titleDone(t){this._editingTitle&&(this._editingTitle=!1,this._set({title:t.target.value.trim()}))}_timeSetter(t){let e=i=>this._set({seconds:i});return m`<div class="stepper">
-        <button aria-label="One minute less" ?disabled=${t<=60} @click=${()=>e(ht(t,-1))}>
+    </header>`}async _editTitle(){this._editingTitle=!0,await this.updateComplete,this.renderRoot.querySelector(".title-field input")?.select()}_titleKey(t){t.key==="Escape"&&(this._editingTitle=!1),t.key==="Enter"&&t.target.blur()}_titleDone(t){this._editingTitle&&(this._editingTitle=!1,this._set({title:t.target.value.trim()}))}_timeSetter(t){let e=Ot(t),i=n=>this._set({seconds:n});return m`<div class="stepper">
+        <button aria-label="One minute less" ?disabled=${t<=60} @click=${()=>i(ht(t,-1))}>
           ${dt("minus")}
         </button>
-        <label class="field">
+        <label class=${e.length>3?"field long":"field"}>
           <input
             type="number" inputmode="decimal" step="any" min="0.1" max=${M} aria-label="Minutes"
-            .value=${Nt(Ot(t))}
-            @focus=${i=>i.target.select()}
-            @keydown=${i=>i.key==="Enter"&&i.target.blur()}
+            .value=${Nt(e)}
+            @focus=${n=>n.target.select()}
+            @keydown=${n=>n.key==="Enter"&&n.target.blur()}
             @change=${this._typedMinutes}
           />
           min
         </label>
-        <button aria-label="One minute more" ?disabled=${t>=M*60} @click=${()=>e(ht(t,1))}>
+        <button aria-label="One minute more" ?disabled=${t>=M*60} @click=${()=>i(ht(t,1))}>
           ${dt("plus")}
         </button>
       </div>
       ${this._presets.length?m`<div class="presets" role="group" aria-label="Quick times">
-            ${this._presets.map(i=>m`<button
-              aria-label="${i} minutes" aria-pressed=${String(i*60===t)}
-              @click=${()=>e(i*60)}
-            >${i}</button>`)}
+            ${this._presets.map(n=>m`<button
+              aria-label="${n} minutes" aria-pressed=${String(n*60===t)}
+              @click=${()=>i(n*60)}
+            >${n}</button>`)}
           </div>`:c}`}_typedMinutes({target:t}){let e=t.valueAsNumber;e>0&&this._set({seconds:Math.round(Wt(e)*60)}),this.requestUpdate()}_digits(t,e,i){return e!=="clock"||i==="done"?t:[...t].map(n=>m`<span class=${n===":"?"colon":"digit"}>${n}</span>`)}_dial({wedgeRadius:t,rimWidth:e},i,n,r,o){let l=`${(n*100).toFixed(3)} 100`,a=78-e/2;return m`<svg class="dial" viewBox="0 0 200 200" role="img" aria-label=${o}>
       <circle class="face" cx="100" cy="100" r=${t} />
       <circle
@@ -470,12 +470,19 @@ var Xt=Object.defineProperty;var _t=(s,t,e)=>t in s?Xt(s,t,{enumerable:!0,config
         .hand { transition: transform 0.25s linear; }
       }
 
-      @container (max-width: 320px) {
+      /* Phones: make room so a time such as 120 is never cut off. */
+      @container (max-width: 439px) {
+        .stepper button { flex-basis: 40px; }
+        .stepper .field { gap: 2px; padding: 0; font-size: 12px; }
+        .stepper input { font-size: 18px; }
+        .stepper .long input { font-size: 15px; }
+      }
+      @container (max-width: 345px) {
         .layout {
           grid-template-columns: 34cqi minmax(0, 1fr);
           gap: 10px;
         }
-        .stepper button { flex-basis: 38px; }
+        .stepper button { flex-basis: 34px; }
         .presets button { min-width: 28px; padding: 0; }
         .controls button { font-size: 15px; padding: 0 2px; }
       }
