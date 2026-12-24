@@ -32,6 +32,34 @@ export function formatTime(seconds, format) {
   return `${Math.floor(minutes / 60)} h${rest ? ` ${rest} min` : ''}`;
 }
 
+export const MAX_MINUTES = 1440;
+
+export const clampMinutes = (minutes) => Math.min(MAX_MINUTES, Math.max(0.1, minutes));
+
+/** 600 to "10", 90 to "1.5". */
+export const minutesText = (seconds) => String(Number((seconds / 60).toFixed(2)));
+
+/** The next whole minute up or down, never below one. */
+export function stepSeconds(seconds, direction) {
+  const minutes = seconds / 60;
+  const next = direction > 0 ? Math.floor(minutes) + 1 : Math.ceil(minutes) - 1;
+  return Math.min(MAX_MINUTES, Math.max(1, next)) * 60;
+}
+
+/** Quick times in minutes, from a list or "5, 10, 15". */
+export function parsePresets(value) {
+  const list = Array.isArray(value) ? value : String(value ?? '').split(',');
+  const minutes = list.map(Number).filter((n) => n > 0 && n <= MAX_MINUTES);
+  return [...new Set(minutes)].sort((a, b) => a - b);
+}
+
+/** 90 to "0:01:30", the form timer.start accepts. */
+export function toDuration(seconds) {
+  const s = Math.round(seconds);
+  const pad = (n) => String(Math.floor(n)).padStart(2, '0');
+  return `${Math.floor(s / 3600)}:${pad((s % 3600) / 60)}:${pad(s % 60)}`;
+}
+
 // [seconds between labelled marks, seconds between the small marks]
 const STEPS = [
   [5, 5], [10, 10], [15, 15], [30, 30], [60, 60], [300, 60],

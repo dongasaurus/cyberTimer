@@ -1,27 +1,39 @@
-var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,configurable:!0,writable:!0,value:e}):r[t]=e;var W=(r,t,e)=>Tt(r,typeof t!="symbol"?t+"":t,e);/**
+var Xt=Object.defineProperty;var _t=(s,t,e)=>t in s?Xt(s,t,{enumerable:!0,configurable:!0,writable:!0,value:e}):s[t]=e;var X=(s,t,e)=>_t(s,typeof t!="symbol"?t+"":t,e);/**
  * @license
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */var N=globalThis,Y=N.ShadowRoot&&(N.ShadyCSS===void 0||N.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,L=Symbol(),ot=new WeakMap,U=class{constructor(t,e,s){if(this._$cssResult$=!0,s!==L)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(Y&&t===void 0){let s=e!==void 0&&e.length===1;s&&(t=ot.get(e)),t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),s&&ot.set(e,t))}return t}toString(){return this.cssText}},at=r=>new U(typeof r=="string"?r:r+"",void 0,L),S=(r,...t)=>{let e=r.length===1?r[0]:t.reduce((s,i,n)=>s+(o=>{if(o._$cssResult$===!0)return o.cssText;if(typeof o=="number")return o;throw Error("Value passed to 'css' function must be a 'css' function result: "+o+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(i)+r[n+1],r[0]);return new U(e,r,L)},ct=(r,t)=>{if(Y)r.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let s=document.createElement("style"),i=N.litNonce;i!==void 0&&s.setAttribute("nonce",i),s.textContent=e.cssText,r.appendChild(s)}},J=Y?r=>r:r=>r instanceof CSSStyleSheet?(t=>{let e="";for(let s of t.cssRules)e+=s.cssText;return at(e)})(r):r;/**
+ */var V=globalThis,Q=V.ShadowRoot&&(V.ShadyCSS===void 0||V.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,_=Symbol(),ut=new WeakMap,I=class{constructor(t,e,i){if(this._$cssResult$=!0,i!==_)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o,e=this.t;if(Q&&t===void 0){let i=e!==void 0&&e.length===1;i&&(t=ut.get(e)),t===void 0&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),i&&ut.set(e,t))}return t}toString(){return this.cssText}},mt=s=>new I(typeof s=="string"?s:s+"",void 0,_),k=(s,...t)=>{let e=s.length===1?s[0]:t.reduce((i,n,r)=>i+(o=>{if(o._$cssResult$===!0)return o.cssText;if(typeof o=="number")return o;throw Error("Value passed to 'css' function must be a 'css' function result: "+o+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(n)+s[r+1],s[0]);return new I(e,s,_)},ft=(s,t)=>{if(Q)s.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let e of t){let i=document.createElement("style"),n=V.litNonce;n!==void 0&&i.setAttribute("nonce",n),i.textContent=e.cssText,s.appendChild(i)}},$=Q?s=>s:s=>s instanceof CSSStyleSheet?(t=>{let e="";for(let i of t.cssRules)e+=i.cssText;return mt(e)})(s):s;/**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */var{is:Dt,defineProperty:jt,getOwnPropertyDescriptor:Rt,getOwnPropertyNames:Ht,getOwnPropertySymbols:Nt,getPrototypeOf:Yt}=Object,B=globalThis,lt=B.trustedTypes,Bt=lt?lt.emptyScript:"",Qt=B.reactiveElementPolyfillSupport,k=(r,t)=>r,O={toAttribute(r,t){switch(t){case Boolean:r=r?Bt:null;break;case Object:case Array:r=r==null?r:JSON.stringify(r)}return r},fromAttribute(r,t){let e=r;switch(t){case Boolean:e=r!==null;break;case Number:e=r===null?null:Number(r);break;case Object:case Array:try{e=JSON.parse(r)}catch{e=null}}return e}},dt=(r,t)=>!Dt(r,t),ht={attribute:!0,type:String,converter:O,reflect:!1,useDefault:!1,hasChanged:dt};Symbol.metadata??=Symbol("metadata"),B.litPropertyMetadata??=new WeakMap;var g=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=ht){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let s=Symbol(),i=this.getPropertyDescriptor(t,s,e);i!==void 0&&jt(this.prototype,t,i)}}static getPropertyDescriptor(t,e,s){let{get:i,set:n}=Rt(this.prototype,t)??{get(){return this[e]},set(o){this[e]=o}};return{get:i,set(o){let c=i?.call(this);n?.call(this,o),this.requestUpdate(t,c,s)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??ht}static _$Ei(){if(this.hasOwnProperty(k("elementProperties")))return;let t=Yt(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(k("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(k("properties"))){let e=this.properties,s=[...Ht(e),...Nt(e)];for(let i of s)this.createProperty(i,e[i])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)for(let[s,i]of e)this.elementProperties.set(s,i)}this._$Eh=new Map;for(let[e,s]of this.elementProperties){let i=this._$Eu(e,s);i!==void 0&&this._$Eh.set(i,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t)){let s=new Set(t.flat(1/0).reverse());for(let i of s)e.unshift(J(i))}else t!==void 0&&e.push(J(t));return e}static _$Eu(t,e){let s=e.attribute;return s===!1?void 0:typeof s=="string"?s:typeof t=="string"?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),this.renderRoot!==void 0&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map,e=this.constructor.elementProperties;for(let s of e.keys())this.hasOwnProperty(s)&&(t.set(s,this[s]),delete this[s]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return ct(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,s){this._$AK(t,s)}_$ET(t,e){let s=this.constructor.elementProperties.get(t),i=this.constructor._$Eu(t,s);if(i!==void 0&&s.reflect===!0){let n=(s.converter?.toAttribute!==void 0?s.converter:O).toAttribute(e,s.type);this._$Em=t,n==null?this.removeAttribute(i):this.setAttribute(i,n),this._$Em=null}}_$AK(t,e){let s=this.constructor,i=s._$Eh.get(t);if(i!==void 0&&this._$Em!==i){let n=s.getPropertyOptions(i),o=typeof n.converter=="function"?{fromAttribute:n.converter}:n.converter?.fromAttribute!==void 0?n.converter:O;this._$Em=i;let c=o.fromAttribute(e,n.type);this[i]=c??this._$Ej?.get(i)??c,this._$Em=null}}requestUpdate(t,e,s,i=!1,n){if(t!==void 0){let o=this.constructor;if(i===!1&&(n=this[t]),s??=o.getPropertyOptions(t),!((s.hasChanged??dt)(n,e)||s.useDefault&&s.reflect&&n===this._$Ej?.get(t)&&!this.hasAttribute(o._$Eu(t,s))))return;this.C(t,e,s)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:s,reflect:i,wrapped:n},o){s&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,o??e??this[t]),n!==!0||o!==void 0)||(this._$AL.has(t)||(this.hasUpdated||s||(e=void 0),this._$AL.set(t,e)),i===!0&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let t=this.scheduleUpdate();return t!=null&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[i,n]of this._$Ep)this[i]=n;this._$Ep=void 0}let s=this.constructor.elementProperties;if(s.size>0)for(let[i,n]of s){let{wrapped:o}=n,c=this[i];o!==!0||this._$AL.has(i)||c===void 0||this.C(i,void 0,n,c)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(s=>s.hostUpdate?.()),this.update(e)):this._$EM()}catch(s){throw t=!1,this._$EM(),s}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(t){}firstUpdated(t){}};g.elementStyles=[],g.shadowRootOptions={mode:"open"},g[k("elementProperties")]=new Map,g[k("finalized")]=new Map,Qt?.({ReactiveElement:g}),(B.reactiveElementVersions??=[]).push("2.1.2");/**
+ */var{is:$t,defineProperty:te,getOwnPropertyDescriptor:ee,getOwnPropertyNames:ie,getOwnPropertySymbols:se,getPrototypeOf:ne}=Object,L=globalThis,gt=L.trustedTypes,re=gt?gt.emptyScript:"",oe=L.reactiveElementPolyfillSupport,R=(s,t)=>s,tt={toAttribute(s,t){switch(t){case Boolean:s=s?re:null;break;case Object:case Array:s=s==null?s:JSON.stringify(s)}return s},fromAttribute(s,t){let e=s;switch(t){case Boolean:e=s!==null;break;case Number:e=s===null?null:Number(s);break;case Object:case Array:try{e=JSON.parse(s)}catch{e=null}}return e}},bt=(s,t)=>!$t(s,t),At={attribute:!0,type:String,converter:tt,reflect:!1,useDefault:!1,hasChanged:bt};Symbol.metadata??=Symbol("metadata"),L.litPropertyMetadata??=new WeakMap;var A=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=At){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){let i=Symbol(),n=this.getPropertyDescriptor(t,i,e);n!==void 0&&te(this.prototype,t,n)}}static getPropertyDescriptor(t,e,i){let{get:n,set:r}=ee(this.prototype,t)??{get(){return this[e]},set(o){this[e]=o}};return{get:n,set(o){let l=n?.call(this);r?.call(this,o),this.requestUpdate(t,l,i)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??At}static _$Ei(){if(this.hasOwnProperty(R("elementProperties")))return;let t=ne(this);t.finalize(),t.l!==void 0&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(R("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(R("properties"))){let e=this.properties,i=[...ie(e),...se(e)];for(let n of i)this.createProperty(n,e[n])}let t=this[Symbol.metadata];if(t!==null){let e=litPropertyMetadata.get(t);if(e!==void 0)for(let[i,n]of e)this.elementProperties.set(i,n)}this._$Eh=new Map;for(let[e,i]of this.elementProperties){let n=this._$Eu(e,i);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){let e=[];if(Array.isArray(t)){let i=new Set(t.flat(1/0).reverse());for(let n of i)e.unshift($(n))}else t!==void 0&&e.push($(t));return e}static _$Eu(t,e){let i=e.attribute;return i===!1?void 0:typeof i=="string"?i:typeof t=="string"?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),this.renderRoot!==void 0&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){let t=new Map,e=this.constructor.elementProperties;for(let i of e.keys())this.hasOwnProperty(i)&&(t.set(i,this[i]),delete this[i]);t.size>0&&(this._$Ep=t)}createRenderRoot(){let t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return ft(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,i){this._$AK(t,i)}_$ET(t,e){let i=this.constructor.elementProperties.get(t),n=this.constructor._$Eu(t,i);if(n!==void 0&&i.reflect===!0){let r=(i.converter?.toAttribute!==void 0?i.converter:tt).toAttribute(e,i.type);this._$Em=t,r==null?this.removeAttribute(n):this.setAttribute(n,r),this._$Em=null}}_$AK(t,e){let i=this.constructor,n=i._$Eh.get(t);if(n!==void 0&&this._$Em!==n){let r=i.getPropertyOptions(n),o=typeof r.converter=="function"?{fromAttribute:r.converter}:r.converter?.fromAttribute!==void 0?r.converter:tt;this._$Em=n;let l=o.fromAttribute(e,r.type);this[n]=l??this._$Ej?.get(n)??l,this._$Em=null}}requestUpdate(t,e,i,n=!1,r){if(t!==void 0){let o=this.constructor;if(n===!1&&(r=this[t]),i??=o.getPropertyOptions(t),!((i.hasChanged??bt)(r,e)||i.useDefault&&i.reflect&&r===this._$Ej?.get(t)&&!this.hasAttribute(o._$Eu(t,i))))return;this.C(t,e,i)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(t,e,{useDefault:i,reflect:n,wrapped:r},o){i&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,o??e??this[t]),r!==!0||o!==void 0)||(this._$AL.has(t)||(this.hasUpdated||i||(e=void 0),this._$AL.set(t,e)),n===!0&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let t=this.scheduleUpdate();return t!=null&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[n,r]of this._$Ep)this[n]=r;this._$Ep=void 0}let i=this.constructor.elementProperties;if(i.size>0)for(let[n,r]of i){let{wrapped:o}=r,l=this[n];o!==!0||this._$AL.has(n)||l===void 0||this.C(n,void 0,r,l)}}let t=!1,e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(i=>i.hostUpdate?.()),this.update(e)):this._$EM()}catch(i){throw t=!1,this._$EM(),i}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(t){}firstUpdated(t){}};A.elementStyles=[],A.shadowRootOptions={mode:"open"},A[R("elementProperties")]=new Map,A[R("finalized")]=new Map,oe?.({ReactiveElement:A}),(L.reactiveElementVersions??=[]).push("2.1.2");/**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */var $=globalThis,pt=r=>r,Q=$.trustedTypes,ut=Q?Q.createPolicy("lit-html",{createHTML:r=>r}):void 0,yt="$lit$",A=`lit$${Math.random().toFixed(9).slice(2)}$`,vt="?"+A,Vt=`<${vt}>`,E=document,F=()=>E.createComment(""),M=r=>r===null||typeof r!="object"&&typeof r!="function",_=Array.isArray,Wt=r=>_(r)||typeof r?.[Symbol.iterator]=="function",K=`[ 	
-\f\r]`,I=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,mt=/-->/g,ft=/>/g,y=RegExp(`>|${K}(?:([^\\s"'>=/]+)(${K}*=${K}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),gt=/'/g,At=/"/g,Et=/^(?:script|style|textarea|title)$/i,tt=r=>(t,...e)=>({_$litType$:r,strings:t,values:e}),P=tt(1),j=tt(2),ee=tt(3),x=Symbol.for("lit-noChange"),p=Symbol.for("lit-nothing"),bt=new WeakMap,v=E.createTreeWalker(E,129);function xt(r,t){if(!_(r)||!r.hasOwnProperty("raw"))throw Error("invalid template strings array");return ut!==void 0?ut.createHTML(t):t}var Lt=(r,t)=>{let e=r.length-1,s=[],i,n=t===2?"<svg>":t===3?"<math>":"",o=I;for(let c=0;c<e;c++){let a=r[c],d,h,l=-1,u=0;for(;u<a.length&&(o.lastIndex=u,h=o.exec(a),h!==null);)u=o.lastIndex,o===I?h[1]==="!--"?o=mt:h[1]!==void 0?o=ft:h[2]!==void 0?(Et.test(h[2])&&(i=RegExp("</"+h[2],"g")),o=y):h[3]!==void 0&&(o=y):o===y?h[0]===">"?(o=i??I,l=-1):h[1]===void 0?l=-2:(l=o.lastIndex-h[2].length,d=h[1],o=h[3]===void 0?y:h[3]==='"'?At:gt):o===At||o===gt?o=y:o===mt||o===ft?o=I:(o=y,i=void 0);let f=o===y&&r[c+1].startsWith("/>")?" ":"";n+=o===I?a+Vt:l>=0?(s.push(d),a.slice(0,l)+yt+a.slice(l)+A+f):a+A+(l===-2?c:f)}return[xt(r,n+(r[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),s]},T=class r{constructor({strings:t,_$litType$:e},s){let i;this.parts=[];let n=0,o=0,c=t.length-1,a=this.parts,[d,h]=Lt(t,e);if(this.el=r.createElement(d,s),v.currentNode=this.el.content,e===2||e===3){let l=this.el.content.firstChild;l.replaceWith(...l.childNodes)}for(;(i=v.nextNode())!==null&&a.length<c;){if(i.nodeType===1){if(i.hasAttributes())for(let l of i.getAttributeNames())if(l.endsWith(yt)){let u=h[o++],f=i.getAttribute(l).split(A),m=/([.?@])?(.*)/.exec(u);a.push({type:1,index:n,name:m[2],strings:f,ctor:m[1]==="."?z:m[1]==="?"?G:m[1]==="@"?Z:w}),i.removeAttribute(l)}else l.startsWith(A)&&(a.push({type:6,index:n}),i.removeAttribute(l));if(Et.test(i.tagName)){let l=i.textContent.split(A),u=l.length-1;if(u>0){i.textContent=Q?Q.emptyScript:"";for(let f=0;f<u;f++)i.append(l[f],F()),v.nextNode(),a.push({type:2,index:++n});i.append(l[u],F())}}}else if(i.nodeType===8)if(i.data===vt)a.push({type:2,index:n});else{let l=-1;for(;(l=i.data.indexOf(A,l+1))!==-1;)a.push({type:7,index:n}),l+=A.length-1}n++}}static createElement(t,e){let s=E.createElement("template");return s.innerHTML=t,s}};function C(r,t,e=r,s){if(t===x)return t;let i=s!==void 0?e._$Co?.[s]:e._$Cl,n=M(t)?void 0:t._$litDirective$;return i?.constructor!==n&&(i?._$AO?.(!1),n===void 0?i=void 0:(i=new n(r),i._$AT(r,e,s)),s!==void 0?(e._$Co??=[])[s]=i:e._$Cl=i),i!==void 0&&(t=C(r,i._$AS(r,t.values),i,s)),t}var q=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:s}=this._$AD,i=(t?.creationScope??E).importNode(e,!0);v.currentNode=i;let n=v.nextNode(),o=0,c=0,a=s[0];for(;a!==void 0;){if(o===a.index){let d;a.type===2?d=new D(n,n.nextSibling,this,t):a.type===1?d=new a.ctor(n,a.name,a.strings,this,t):a.type===6&&(d=new X(n,this,t)),this._$AV.push(d),a=s[++c]}o!==a?.index&&(n=v.nextNode(),o++)}return v.currentNode=E,i}p(t){let e=0;for(let s of this._$AV)s!==void 0&&(s.strings!==void 0?(s._$AI(t,s,e),e+=s.strings.length-2):s._$AI(t[e])),e++}},D=class r{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,s,i){this.type=2,this._$AH=p,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=s,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=C(this,t,e),M(t)?t===p||t==null||t===""?(this._$AH!==p&&this._$AR(),this._$AH=p):t!==this._$AH&&t!==x&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):Wt(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==p&&M(this._$AH)?this._$AA.nextSibling.data=t:this.T(E.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:s}=t,i=typeof s=="number"?this._$AC(t):(s.el===void 0&&(s.el=T.createElement(xt(s.h,s.h[0]),this.options)),s);if(this._$AH?._$AD===i)this._$AH.p(e);else{let n=new q(i,this),o=n.u(this.options);n.p(e),this.T(o),this._$AH=n}}_$AC(t){let e=bt.get(t.strings);return e===void 0&&bt.set(t.strings,e=new T(t)),e}k(t){_(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,s,i=0;for(let n of t)i===e.length?e.push(s=new r(this.O(F()),this.O(F()),this,this.options)):s=e[i],s._$AI(n),i++;i<e.length&&(this._$AR(s&&s._$AB.nextSibling,i),e.length=i)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let s=pt(t).nextSibling;pt(t).remove(),t=s}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},w=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,s,i,n){this.type=1,this._$AH=p,this._$AN=void 0,this.element=t,this.name=e,this._$AM=i,this.options=n,s.length>2||s[0]!==""||s[1]!==""?(this._$AH=Array(s.length-1).fill(new String),this.strings=s):this._$AH=p}_$AI(t,e=this,s,i){let n=this.strings,o=!1;if(n===void 0)t=C(this,t,e,0),o=!M(t)||t!==this._$AH&&t!==x,o&&(this._$AH=t);else{let c=t,a,d;for(t=n[0],a=0;a<n.length-1;a++)d=C(this,c[s+a],e,a),d===x&&(d=this._$AH[a]),o||=!M(d)||d!==this._$AH[a],d===p?t=p:t!==p&&(t+=(d??"")+n[a+1]),this._$AH[a]=d}o&&!i&&this.j(t)}j(t){t===p?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}},z=class extends w{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===p?void 0:t}},G=class extends w{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==p)}},Z=class extends w{constructor(t,e,s,i,n){super(t,e,s,i,n),this.type=5}_$AI(t,e=this){if((t=C(this,t,e,0)??p)===x)return;let s=this._$AH,i=t===p&&s!==p||t.capture!==s.capture||t.once!==s.once||t.passive!==s.passive,n=t!==p&&(s===p||i);i&&this.element.removeEventListener(this.name,this,s),n&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},X=class{constructor(t,e,s){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=s}get _$AU(){return this._$AM._$AU}_$AI(t){C(this,t)}};var Jt=$.litHtmlPolyfillSupport;Jt?.(T,D),($.litHtmlVersions??=[]).push("3.3.3");var St=(r,t,e)=>{let s=e?.renderBefore??t,i=s._$litPart$;if(i===void 0){let n=e?.renderBefore??null;s._$litPart$=i=new D(t.insertBefore(F(),n),n,void 0,e??{})}return i._$AI(r),i};/**
+ */var it=globalThis,yt=s=>s,W=it.trustedTypes,vt=W?W.createPolicy("lit-html",{createHTML:s=>s}):void 0,st="$lit$",b=`lit$${Math.random().toFixed(9).slice(2)}$`,nt="?"+b,ae=`<${nt}>`,S=document,F=()=>S.createComment(""),N=s=>s===null||typeof s!="object"&&typeof s!="function",rt=Array.isArray,Tt=s=>rt(s)||typeof s?.[Symbol.iterator]=="function",et=`[ 	
+\f\r]`,D=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,xt=/-->/g,Et=/>/g,x=RegExp(`>|${et}(?:([^\\s"'>=/]+)(${et}*=${et}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),St=/'/g,wt=/"/g,Pt=/^(?:script|style|textarea|title)$/i,ot=s=>(t,...e)=>({_$litType$:s,strings:t,values:e}),m=ot(1),y=ot(2),xe=ot(3),g=Symbol.for("lit-noChange"),c=Symbol.for("lit-nothing"),Ct=new WeakMap,E=S.createTreeWalker(S,129);function kt(s,t){if(!rt(s)||!s.hasOwnProperty("raw"))throw Error("invalid template strings array");return vt!==void 0?vt.createHTML(t):t}var Ut=(s,t)=>{let e=s.length-1,i=[],n,r=t===2?"<svg>":t===3?"<math>":"",o=D;for(let l=0;l<e;l++){let a=s[l],p,d,h=-1,f=0;for(;f<a.length&&(o.lastIndex=f,d=o.exec(a),d!==null);)f=o.lastIndex,o===D?d[1]==="!--"?o=xt:d[1]!==void 0?o=Et:d[2]!==void 0?(Pt.test(d[2])&&(n=RegExp("</"+d[2],"g")),o=x):d[3]!==void 0&&(o=x):o===x?d[0]===">"?(o=n??D,h=-1):d[1]===void 0?h=-2:(h=o.lastIndex-d[2].length,p=d[1],o=d[3]===void 0?x:d[3]==='"'?wt:St):o===wt||o===St?o=x:o===xt||o===Et?o=D:(o=x,n=void 0);let u=o===x&&s[l+1].startsWith("/>")?" ":"";r+=o===D?a+ae:h>=0?(i.push(p),a.slice(0,h)+st+a.slice(h)+b+u):a+b+(h===-2?l:u)}return[kt(s,r+(s[e]||"<?>")+(t===2?"</svg>":t===3?"</math>":"")),i]},B=class s{constructor({strings:t,_$litType$:e},i){let n;this.parts=[];let r=0,o=0,l=t.length-1,a=this.parts,[p,d]=Ut(t,e);if(this.el=s.createElement(p,i),E.currentNode=this.el.content,e===2||e===3){let h=this.el.content.firstChild;h.replaceWith(...h.childNodes)}for(;(n=E.nextNode())!==null&&a.length<l;){if(n.nodeType===1){if(n.hasAttributes())for(let h of n.getAttributeNames())if(h.endsWith(st)){let f=d[o++],u=n.getAttribute(h).split(b),P=/([.?@])?(.*)/.exec(f);a.push({type:1,index:r,name:P[2],strings:u,ctor:P[1]==="."?z:P[1]==="?"?J:P[1]==="@"?q:C}),n.removeAttribute(h)}else h.startsWith(b)&&(a.push({type:6,index:r}),n.removeAttribute(h));if(Pt.test(n.tagName)){let h=n.textContent.split(b),f=h.length-1;if(f>0){n.textContent=W?W.emptyScript:"";for(let u=0;u<f;u++)n.append(h[u],F()),E.nextNode(),a.push({type:2,index:++r});n.append(h[f],F())}}}else if(n.nodeType===8)if(n.data===nt)a.push({type:2,index:r});else{let h=-1;for(;(h=n.data.indexOf(b,h+1))!==-1;)a.push({type:7,index:r}),h+=b.length-1}r++}}static createElement(t,e){let i=S.createElement("template");return i.innerHTML=t,i}};function w(s,t,e=s,i){if(t===g)return t;let n=i!==void 0?e._$Co?.[i]:e._$Cl,r=N(t)?void 0:t._$litDirective$;return n?.constructor!==r&&(n?._$AO?.(!1),r===void 0?n=void 0:(n=new r(s),n._$AT(s,e,i)),i!==void 0?(e._$Co??=[])[i]=n:e._$Cl=n),n!==void 0&&(t=w(s,n._$AS(s,t.values),n,i)),t}var O=class{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){let{el:{content:e},parts:i}=this._$AD,n=(t?.creationScope??S).importNode(e,!0);E.currentNode=n;let r=E.nextNode(),o=0,l=0,a=i[0];for(;a!==void 0;){if(o===a.index){let p;a.type===2?p=new U(r,r.nextSibling,this,t):a.type===1?p=new a.ctor(r,a.name,a.strings,this,t):a.type===6&&(p=new K(r,this,t)),this._$AV.push(p),a=i[++l]}o!==a?.index&&(r=E.nextNode(),o++)}return E.currentNode=S,n}p(t){let e=0;for(let i of this._$AV)i!==void 0&&(i.strings!==void 0?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}},U=class s{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,n){this.type=2,this._$AH=c,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=n,this._$Cv=n?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode,e=this._$AM;return e!==void 0&&t?.nodeType===11&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=w(this,t,e),N(t)?t===c||t==null||t===""?(this._$AH!==c&&this._$AR(),this._$AH=c):t!==this._$AH&&t!==g&&this._(t):t._$litType$!==void 0?this.$(t):t.nodeType!==void 0?this.T(t):Tt(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==c&&N(this._$AH)?this._$AA.nextSibling.data=t:this.T(S.createTextNode(t)),this._$AH=t}$(t){let{values:e,_$litType$:i}=t,n=typeof i=="number"?this._$AC(t):(i.el===void 0&&(i.el=B.createElement(kt(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===n)this._$AH.p(e);else{let r=new O(n,this),o=r.u(this.options);r.p(e),this.T(o),this._$AH=r}}_$AC(t){let e=Ct.get(t.strings);return e===void 0&&Ct.set(t.strings,e=new B(t)),e}k(t){rt(this._$AH)||(this._$AH=[],this._$AR());let e=this._$AH,i,n=0;for(let r of t)n===e.length?e.push(i=new s(this.O(F()),this.O(F()),this,this.options)):i=e[n],i._$AI(r),n++;n<e.length&&(this._$AR(i&&i._$AB.nextSibling,n),e.length=n)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){let i=yt(t).nextSibling;yt(t).remove(),t=i}}setConnected(t){this._$AM===void 0&&(this._$Cv=t,this._$AP?.(t))}},C=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,n,r){this.type=1,this._$AH=c,this._$AN=void 0,this.element=t,this.name=e,this._$AM=n,this.options=r,i.length>2||i[0]!==""||i[1]!==""?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=c}_$AI(t,e=this,i,n){let r=this.strings,o=!1;if(r===void 0)t=w(this,t,e,0),o=!N(t)||t!==this._$AH&&t!==g,o&&(this._$AH=t);else{let l=t,a,p;for(t=r[0],a=0;a<r.length-1;a++)p=w(this,l[i+a],e,a),p===g&&(p=this._$AH[a]),o||=!N(p)||p!==this._$AH[a],p===c?t=c:t!==c&&(t+=(p??"")+r[a+1]),this._$AH[a]=p}o&&!n&&this.j(t)}j(t){t===c?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}},z=class extends C{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===c?void 0:t}},J=class extends C{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==c)}},q=class extends C{constructor(t,e,i,n,r){super(t,e,i,n,r),this.type=5}_$AI(t,e=this){if((t=w(this,t,e,0)??c)===g)return;let i=this._$AH,n=t===c&&i!==c||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,r=t!==c&&(i===c||n);n&&this.element.removeEventListener(this.name,this,i),r&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}},K=class{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){w(this,t)}},Mt={M:st,P:b,A:nt,C:1,L:Ut,R:O,D:Tt,V:w,I:U,H:C,N:J,U:q,B:z,F:K},le=it.litHtmlPolyfillSupport;le?.(B,U),(it.litHtmlVersions??=[]).push("3.3.3");var It=(s,t,e)=>{let i=e?.renderBefore??t,n=i._$litPart$;if(n===void 0){let r=e?.renderBefore??null;i._$litPart$=n=new U(t.insertBefore(F(),r),r,void 0,e??{})}return n._$AI(s),n};/**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */var et=globalThis,b=class extends g{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=St(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return x}};b._$litElement$=!0,b.finalized=!0,et.litElementHydrateSupport?.({LitElement:b});var Ot=et.litElementPolyfillSupport;Ot?.({LitElement:b});(et.litElementVersions??=[]).push("4.2.2");/**
+ */var at=globalThis,v=class extends A{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){let e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=It(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return g}};v._$litElement$=!0,v.finalized=!0,at.litElementHydrateSupport?.({LitElement:v});var ce=at.litElementPolyfillSupport;ce?.({LitElement:v});(at.litElementVersions??=[]).push("4.2.2");/**
  * @license
  * Copyright 2022 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- *//*! Chakra Petch: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
-    SIL Open Font License 1.1: https://openfontlicense.org */var Kt=`
+ *//**
+ * @license
+ * Copyright 2017 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */var T={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},Rt=s=>(...t)=>({_$litDirective$:s,values:t}),G=class{constructor(t){}get _$AU(){return this._$AM._$AU}_$AT(t,e,i){this._$Ct=t,this._$AM=e,this._$Ci=i}_$AS(t,e){return this.update(t,e)}update(t,e){return this.render(...e)}};/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */var{I:Be}=Mt;var Dt=s=>s.strings===void 0;var he={},Ft=(s,t=he)=>s._$AH=t;/**
+ * @license
+ * Copyright 2020 Google LLC
+ * SPDX-License-Identifier: BSD-3-Clause
+ */var Nt=Rt(class extends G{constructor(s){if(super(s),s.type!==T.PROPERTY&&s.type!==T.ATTRIBUTE&&s.type!==T.BOOLEAN_ATTRIBUTE)throw Error("The `live` directive is not allowed on child or event bindings");if(!Dt(s))throw Error("`live` bindings can only contain a single expression")}render(s){return s}update(s,[t]){if(t===g||t===c)return t;let e=s.element,i=s.name;if(s.type===T.PROPERTY){if(t===e[i])return g}else if(s.type===T.BOOLEAN_ATTRIBUTE){if(!!t===e.hasAttribute(i))return g}else if(s.type===T.ATTRIBUTE&&e.getAttribute(i)===t+"")return g;return Ft(s),t}});/*! Chakra Petch: Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+    SIL Open Font License 1.1: https://openfontlicense.org */var de=`
 @font-face {
   font-family: 'Chakra Petch';
   font-style: normal;
@@ -36,7 +48,7 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
   font-display: swap;
   src: url(data:font/woff2;base64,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) format('woff2');
 }
-`;function Ct(r=document){if(r.getElementById("cyber-timer-font"))return;let t=r.createElement("style");t.id="cyber-timer-font",t.textContent=Kt,r.head.append(t)}var R={"home-assistant":{label:"Home Assistant",wedgeRadius:78,rimWidth:0},"subtle-cyberpunk":{label:"Subtle Cyberpunk",wedgeRadius:70,rimWidth:5,cut:!0},"vibrant-cyberpunk":{label:"Vibrant Cyberpunk",wedgeRadius:69,rimWidth:6,cut:!0}},st="home-assistant",wt=S`
+`;function Bt(s=document){if(s.getElementById("cyber-timer-font"))return;let t=s.createElement("style");t.id="cyber-timer-font",t.textContent=de,s.head.append(t)}var Ht=s=>`cyber-timer-card.${s}`;function pe(s){let{seconds:t,title:e}=s??{};return{...t>0&&Number.isFinite(t)?{seconds:t}:{},...typeof e=="string"?{title:e}:{}}}async function jt(s,t,e){let i=Ht(t),n=({value:r})=>e(pe(r));try{return await s.connection.subscribeMessage(n,{type:"frontend/subscribe_user_data",key:i})}catch{return await s.callWS({type:"frontend/get_user_data",key:i}).then(n,()=>{}),()=>{}}}function Yt(s,t,e){return s.callWS({type:"frontend/set_user_data",key:Ht(t),value:e})}var H={"home-assistant":{label:"Home Assistant",wedgeRadius:78,rimWidth:0},"subtle-cyberpunk":{label:"Subtle Cyberpunk",wedgeRadius:70,rimWidth:5,cut:!0},"vibrant-cyberpunk":{label:"Vibrant Cyberpunk",wedgeRadius:69,rimWidth:6,cut:!0}},Vt="home-assistant",Qt=k`
   .home-assistant {
     --tile: var(--ha-card-background, var(--card-background-color, #fff));
     --edge: var(--divider-color, #e0e0e0);
@@ -51,6 +63,7 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
     --primary-fill: color-mix(in srgb, var(--run) 22%, var(--tile));
     --value-size: 34px;
     --button-radius: 22px;
+    --field-radius: 8px;
   }
 
   .subtle-cyberpunk {
@@ -65,6 +78,7 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
     --wedge: #5c5c5c; /* neutral: only the thin rim and the hand carry the accent */
     --hand: var(--accent);
     --primary-fill: var(--tile);
+    --control-edge: var(--edge);
     --value-size: 34px;
   }
   .subtle-cyberpunk.light {
@@ -94,6 +108,8 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
     --rim: #ff2bd6;
     --primary-fill: #ff2bd6;
     --primary-text: #160a2b;
+    --primary-edge: #ff2bd6;
+    --control-edge: #8f66d9; /* quieter than the frame, so Start stands out */
     --line: 2px;
     --value-size: 40px;
   }
@@ -110,9 +126,10 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
   .notice { --accent: var(--notice); }
   .done { --accent: var(--good); }
   .paused { --accent: var(--muted); }
-`,Pt=S`
+`,Lt=k`
   .cut,
-  .cut button {
+  .cut .field,
+  .cut button:not(.plain) {
     --c: var(--cut-size);
     --w: var(--line, 1px);
     position: relative;
@@ -122,9 +139,13 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
     box-shadow: none;
     clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
   }
-  .cut button { --c: var(--button-cut); }
+  .cut .field,
+  .cut button:not(.plain) { --c: var(--button-cut); }
+  .cut .field,
+  .cut button { --edge: var(--control-edge); }
   .cut::after,
-  .cut button::after {
+  .cut .field::after,
+  .cut button:not(.plain)::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -134,42 +155,75 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
       linear-gradient(45deg, transparent var(--d), var(--edge) var(--d)),
       linear-gradient(225deg, transparent var(--d), var(--edge) var(--d));
   }
-`;function V(r){let t=/^(?:(\d+) days?, )?(\d+):(\d+):(\d+(?:\.\d+)?)$/.exec(r??"");return t?Number(t[1]??0)*86400+Number(t[2])*3600+Number(t[3])*60+Number(t[4]):0}function it(r,t){let{duration:e,remaining:s,finishes_at:i}=r.attributes;return r.state==="active"&&i?Math.max(0,(Date.parse(i)-t)/1e3):r.state==="paused"&&s?V(s):V(e)}function rt(r,t){let e=Math.ceil(r),s=Math.floor(e/3600),i=c=>String(c).padStart(2,"0");if(t==="clock"){let c=Math.floor(e%3600/60);return s?`${s}:${i(c)}:${i(e%60)}`:`${c}:${i(e%60)}`}if(e<60)return`${e} sec`;let n=Math.ceil(e/60);if(n<=120)return`${n} min`;let o=n%60;return`${Math.floor(n/60)} h${o?` ${o} min`:""}`}var qt=[[5,5],[10,10],[15,15],[30,30],[60,60],[300,60],[600,300],[900,300],[1800,600],[3600,900],[7200,3600]];function Ut(r){if(r<=0)return[];let[t,e]=qt.find(([n])=>r/n<=12)??[r/12,r/12],s=r<=120?1:r<=7200?60:3600,i=[];for(let n=0;n<r;n+=e){let o=n%t===0,c=n/s;i.push({angle:n/r*360,major:o,label:o&&Number.isInteger(c)?String(c):""})}return i}var zt={theme:st,time_format:"minutes",notice_percent:20,done_text:"All done",controls:!0},nt={ready:"Ready",running:"Time left",notice:"Almost done",paused:"Paused",done:""},Gt=window.matchMedia?.("(prefers-reduced-motion: reduce)"),H=class extends b{static getStubConfig(t){return{entity:Object.keys(t?.states??{}).find(s=>s.startsWith("timer."))??"",theme:st}}static getConfigForm(){let t={entity:"Timer",name:"Name",icon:"Icon",theme:"Theme",time_format:"Time shown",notice_percent:'Show "Almost done" for the last (0 turns it off)',done_text:"Text when finished",controls:"Show buttons"},e=s=>({select:{mode:"dropdown",options:s}});return{schema:[{name:"entity",required:!0,selector:{entity:{domain:"timer"}}},{name:"theme",selector:e(Object.entries(R).map(([s,{label:i}])=>({value:s,label:i})))},{name:"name",selector:{text:{}}},{name:"icon",selector:{icon:{}}},{name:"time_format",selector:e([{value:"minutes",label:"Minutes (8 min)"},{value:"clock",label:"Clock (7:42)"},{value:"none",label:"Picture only"}])},{name:"notice_percent",selector:{number:{min:0,max:50,step:5,mode:"box",unit_of_measurement:"%"}}},{name:"done_text",selector:{text:{}}},{name:"controls",selector:{boolean:{}}}],computeLabel:({name:s})=>t[s]}}setConfig(t){if(!t?.entity?.startsWith("timer."))throw new Error('Choose a timer (an entity that starts with "timer.")');if(t.theme&&!R[t.theme])throw new Error(`Unknown theme "${t.theme}". Use one of: ${Object.keys(R).join(", ")}`);t.entity!==this._config?.entity&&(this._previous=void 0,this._finished=!1),this._config={...zt,...t}}getCardSize(){return 7}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}connectedCallback(){super.connectedCallback(),Ct(this.ownerDocument),this.requestUpdate()}disconnectedCallback(){super.disconnectedCallback(),this._stopTicking()}get _timer(){return this.hass?.states[this._config?.entity]}willUpdate(){this._now=Date.now();let t=this._timer;if(!t||t===this._previous)return;let e=this._previous;t.state!=="idle"?this._finished=!1:e?.state==="active"&&(this._finished=it(e,this._now)<1.5),this._previous=t}updated(){this._timer?.state==="active"&&this.isConnected?this._startTicking():this._stopTicking()}_startTicking(){this._interval||(this._interval=setInterval(()=>this._now=Date.now(),Gt?.matches?1e3:250))}_stopTicking(){clearInterval(this._interval),this._interval=void 0}_phase(t,e){return t.state==="paused"?"paused":t.state==="active"?e<=0?"done":e*100<=this._config.notice_percent?"notice":"running":this._finished?"done":"ready"}_call(t){this._finished=!1,!(t==="cancel"&&this._timer.state==="idle")&&this.hass.callService("timer",t,{entity_id:this._config.entity})}render(){if(!this._config||!this.hass)return p;let{theme:t,entity:e,name:s,icon:i,time_format:n,done_text:o,controls:c}=this._config,a=R[t],d=[t,a.cut?"cut":"",this.hass.themes?.darkMode?"dark":"light"].join(" "),h=this._timer;if(!h||h.state==="unavailable")return P`<ha-card class="${d} ready">
-        <p class="missing">${h?"Timer unavailable":"Timer not found"}: ${e}</p>
-      </ha-card>`;let l=V(h.attributes.duration),u=it(h,this._now),f=l?Math.min(1,u/l):0,m=this._phase(h,f),kt=rt(u,n),It=m==="done"?o:n==="none"?"":kt,Ft=m==="done"?o:`${nt[m]}, ${rt(u,"minutes")}`;return P`<ha-card class="${d} ${m}">
+`;function j(s){let t=/^(?:(\d+) days?, )?(\d+):(\d+):(\d+(?:\.\d+)?)$/.exec(s??"");return t?Number(t[1]??0)*86400+Number(t[2])*3600+Number(t[3])*60+Number(t[4]):0}function lt(s,t){let{duration:e,remaining:i,finishes_at:n}=s.attributes;return s.state==="active"&&n?Math.max(0,(Date.parse(n)-t)/1e3):s.state==="paused"&&i?j(i):j(e)}function ct(s,t){let e=Math.ceil(s),i=Math.floor(e/3600),n=l=>String(l).padStart(2,"0");if(t==="clock"){let l=Math.floor(e%3600/60);return i?`${i}:${n(l)}:${n(e%60)}`:`${l}:${n(e%60)}`}if(e<60)return`${e} sec`;let r=Math.ceil(e/60);if(r<=120)return`${r} min`;let o=r%60;return`${Math.floor(r/60)} h${o?` ${o} min`:""}`}var M=1440,Wt=s=>Math.min(M,Math.max(.1,s)),Ot=s=>String(Number((s/60).toFixed(2)));function ht(s,t){let e=s/60,i=t>0?Math.floor(e)+1:Math.ceil(e)-1;return Math.min(M,Math.max(1,i))*60}function zt(s){let e=(Array.isArray(s)?s:String(s??"").split(",")).map(Number).filter(i=>i>0&&i<=M);return[...new Set(e)].sort((i,n)=>i-n)}function Jt(s){let t=Math.round(s),e=i=>String(Math.floor(i)).padStart(2,"0");return`${Math.floor(t/3600)}:${e(t%3600/60)}:${e(t%60)}`}var ue=[[5,5],[10,10],[15,15],[30,30],[60,60],[300,60],[600,300],[900,300],[1800,600],[3600,900],[7200,3600]];function qt(s){if(s<=0)return[];let[t,e]=ue.find(([r])=>s/r<=12)??[s/12,s/12],i=s<=120?1:s<=7200?60:3600,n=[];for(let r=0;r<s;r+=e){let o=r%t===0,l=r/i;n.push({angle:r/s*360,major:o,label:o&&Number.isInteger(l)?String(l):""})}return n}var Kt={theme:Vt,presets:[5,10,15,30],time_format:"minutes",notice_percent:20,done_text:"All done",lock_title:!1,display_only:!1},Z={ready:"Ready",running:"Time left",notice:"Almost done",paused:"Paused",done:""},me={minus:y`<path d="M5 12h14" />`,plus:y`<path d="M5 12h14M12 5v14" />`,pencil:y`<path d="M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3" />`},dt=s=>m`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${me[s]}</svg>`,fe=window.matchMedia?.("(prefers-reduced-motion: reduce)"),Y=class extends v{constructor(){super(),this._saved={}}static getStubConfig(t){let e=Object.keys(t?.states??{}).find(a=>a.startsWith("timer.")),{theme:i,presets:n,time_format:r,notice_percent:o,done_text:l}=Kt;return{entity:e??"",theme:i,presets:n.map(String),time_format:r,notice_percent:o,done_text:l}}static getConfigForm(){let t={entity:"Timer",theme:"Theme",presets:"Quick times (minutes)",name:"Title (optional)",icon:"Icon (shown with a title)",lock_title:"Lock the title (hides the pencil on the card)",time_format:"Time shown",notice_percent:'Show "Almost done" for the last (0 turns it off)',done_text:"Text when finished",display_only:"Display only (hides all buttons)"},e=i=>({select:{mode:"dropdown",options:i}});return{schema:[{name:"entity",required:!0,selector:{entity:{domain:"timer"}}},{name:"theme",selector:e(Object.entries(H).map(([i,{label:n}])=>({value:i,label:n})))},{name:"presets",selector:{select:{multiple:!0,custom_value:!0,options:["1","2","5","10","15","20","30","45","60"]}}},{name:"name",selector:{text:{}}},{name:"icon",selector:{icon:{}}},{name:"lock_title",selector:{boolean:{}}},{name:"time_format",selector:e([{value:"minutes",label:"Minutes (8 min)"},{value:"clock",label:"Clock (7:42)"},{value:"none",label:"Picture only"}])},{name:"notice_percent",selector:{number:{min:0,max:50,step:5,mode:"box",unit_of_measurement:"%"}}},{name:"done_text",selector:{text:{}}},{name:"display_only",selector:{boolean:{}}}],computeLabel:({name:i})=>t[i]}}setConfig(t){if(!t?.entity?.startsWith("timer."))throw new Error('Choose a timer (an entity that starts with "timer.")');if(t.theme&&!H[t.theme])throw new Error(`Unknown theme "${t.theme}". Use one of: ${Object.keys(H).join(", ")}`);t.entity!==this._config?.entity&&(this._previous=void 0,this._finished=!1,this._saved={}),this._config={...Kt,...t},this._presets=zt(this._config.presets)}getCardSize(){return 4}getGridOptions(){return{columns:12,min_columns:9,rows:"auto"}}connectedCallback(){super.connectedCallback(),Bt(this.ownerDocument),this.requestUpdate()}disconnectedCallback(){super.disconnectedCallback(),this._stopTicking(),this._saveTimer&&this._save(),this._watch()}get _timer(){return this.hass?.states[this._config?.entity]}_watch(){let t=this.isConnected&&this.hass?.connection?this._config?.entity:void 0;t!==this._watching&&(this._watching=t,this._unwatch?.then(e=>e()).catch(()=>{}),this._unwatch=t&&jt(this.hass,t,e=>{this._watching===t&&!this._saveTimer&&(this._saved=e)}))}_set(t){this._saved={...this._saved,...t},clearTimeout(this._saveTimer),this._saveTimer=setTimeout(()=>this._save(),400)}_save(){clearTimeout(this._saveTimer),this._saveTimer=void 0,Yt(this.hass,this._config.entity,this._saved).catch(t=>{console.warn("Cyber Timer Card could not save the time and title:",t)})}willUpdate(){this._now=Date.now(),this._watch();let t=this._timer;if(t?.state!=="idle"&&(this._editingTitle=!1),!t||t===this._previous)return;let e=this._previous;t.state!=="idle"?this._finished=!1:e?.state==="active"&&(this._finished=lt(e,this._now)<1.5),this._previous=t}updated(){this._timer?.state==="active"&&this.isConnected?this._startTicking():this._stopTicking()}_startTicking(){this._interval||(this._interval=setInterval(()=>this._now=Date.now(),fe?.matches?1e3:250))}_stopTicking(){clearInterval(this._interval),this._interval=void 0}_phase(t,e){return t.state==="paused"?"paused":t.state==="active"?e<=0?"done":e*100<=this._config.notice_percent?"notice":"running":this._finished?"done":"ready"}get _chosen(){return this._saved.seconds??j(this._timer.attributes.duration)}_call(t){if(this._finished=!1,t==="cancel"&&this._timer.state==="idle")return;let e={entity_id:this._config.entity};t==="start"&&this._timer.state==="idle"&&(e.duration=Jt(this._chosen)),this.hass.callService("timer",t,e)}render(){if(!this._config||!this.hass)return c;let{theme:t,entity:e,time_format:i,done_text:n,display_only:r}=this._config,o=H[t],l=[t,o.cut?"cut":"",this.hass.themes?.darkMode?"dark":"light"].join(" "),a=this._timer;if(!a||a.state==="unavailable")return m`<ha-card class="${l} ready">
+        <p class="missing">${a?"Timer unavailable":"Timer not found"}: ${e}</p>
+      </ha-card>`;let p=a.state==="idle",d=p?this._chosen:j(a.attributes.duration),h=p?d:lt(a,this._now),f=d?Math.min(1,h/d):0,u=this._phase(a,f),P=ct(h,i),Gt=u==="done"?n:i==="none"?"":P,Zt=u==="done"?n:`${Z[u]}, ${ct(h,"minutes")}`,pt=u==="ready"&&!r;return m`<ha-card class="${l} ${u}">
       <i class="dash top"></i><i class="dash bottom"></i>
       <div class="layout">
-        <header>
-          <ha-icon .icon=${i??h.attributes.icon??"mdi:timer-outline"}></ha-icon>
-          <h2>${s??h.attributes.friendly_name??e}</h2>
-        </header>
-        ${this._dial(a,l,m==="done"?0:f,m,Ft)}
-        <div class="readout">
-          <span class="label">${nt[m]}</span>
-          <span class="value">${this._digits(It,n,m)}</span>
+        ${this._dial(o,d,u==="done"?0:f,u,Zt)}
+        <div class="side">
+          ${this._header(pt)}
+          ${pt?this._timeSetter(d):m`<div class="readout">
+                <span class="label">${Z[u]}</span>
+                <span class="value">${this._digits(Gt,i,u)}</span>
+              </div>`}
+          ${r?c:this._controls(a.state,u)}
         </div>
-        ${c?this._controls(h.state,m):p}
       </div>
-      <p class="sr" aria-live="polite">${m==="done"?o:nt[m]}</p>
-    </ha-card>`}_digits(t,e,s){return e!=="clock"||s==="done"?t:[...t].map(i=>P`<span class=${i===":"?"colon":"digit"}>${i}</span>`)}_dial({wedgeRadius:t,rimWidth:e},s,i,n,o){let c=`${(i*100).toFixed(3)} 100`,a=78-e/2;return P`<svg class="dial" viewBox="0 0 200 200" role="img" aria-label=${o}>
+      <p class="sr" aria-live="polite">${u==="done"?n:Z[u]}</p>
+    </ha-card>`}_header(t){let e=this._saved.title??this._config.name??"",i=this._config.icon??this._timer.attributes.icon;return t&&this._editingTitle?m`<div class="field title-field">
+        <input
+          type="text" maxlength="40" placeholder="Title (optional)" aria-label="Title" .value=${e}
+          @keydown=${this._titleKey} @blur=${this._titleDone}
+        />
+      </div>`:!e&&!t?c:m`<header>
+      ${e&&i?m`<ha-icon .icon=${i}></ha-icon>`:c}
+      ${e?m`<h2>${e}</h2>`:m`<span class="label">${Z.ready}</span>`}
+      ${t&&!this._config.lock_title?m`<button class="plain" aria-label=${e?"Change title":"Add a title"} @click=${this._editTitle}>
+            ${dt("pencil")}
+          </button>`:c}
+    </header>`}async _editTitle(){this._editingTitle=!0,await this.updateComplete,this.renderRoot.querySelector(".title-field input")?.select()}_titleKey(t){t.key==="Escape"&&(this._editingTitle=!1),t.key==="Enter"&&t.target.blur()}_titleDone(t){this._editingTitle&&(this._editingTitle=!1,this._set({title:t.target.value.trim()}))}_timeSetter(t){let e=i=>this._set({seconds:i});return m`<div class="stepper">
+        <button aria-label="One minute less" ?disabled=${t<=60} @click=${()=>e(ht(t,-1))}>
+          ${dt("minus")}
+        </button>
+        <label class="field">
+          <input
+            type="number" inputmode="decimal" step="any" min="0.1" max=${M} aria-label="Minutes"
+            .value=${Nt(Ot(t))}
+            @focus=${i=>i.target.select()}
+            @keydown=${i=>i.key==="Enter"&&i.target.blur()}
+            @change=${this._typedMinutes}
+          />
+          min
+        </label>
+        <button aria-label="One minute more" ?disabled=${t>=M*60} @click=${()=>e(ht(t,1))}>
+          ${dt("plus")}
+        </button>
+      </div>
+      ${this._presets.length?m`<div class="presets" role="group" aria-label="Quick times">
+            ${this._presets.map(i=>m`<button
+              aria-label="${i} minutes" aria-pressed=${String(i*60===t)}
+              @click=${()=>e(i*60)}
+            >${i}</button>`)}
+          </div>`:c}`}_typedMinutes({target:t}){let e=t.valueAsNumber;e>0&&this._set({seconds:Math.round(Wt(e)*60)}),this.requestUpdate()}_digits(t,e,i){return e!=="clock"||i==="done"?t:[...t].map(n=>m`<span class=${n===":"?"colon":"digit"}>${n}</span>`)}_dial({wedgeRadius:t,rimWidth:e},i,n,r,o){let l=`${(n*100).toFixed(3)} 100`,a=78-e/2;return m`<svg class="dial" viewBox="0 0 200 200" role="img" aria-label=${o}>
       <circle class="face" cx="100" cy="100" r=${t} />
       <circle
         class="wedge" cx="100" cy="100" r=${t/2} stroke-width=${t}
-        pathLength="100" stroke-dasharray=${c} transform="rotate(-90 100 100)"
+        pathLength="100" stroke-dasharray=${l} transform="rotate(-90 100 100)"
       />
-      ${e?j`<circle class="rim-track" cx="100" cy="100" r=${a} stroke-width=${e} />
+      ${e?y`<circle class="rim-track" cx="100" cy="100" r=${a} stroke-width=${e} />
             <circle class="rim" cx="100" cy="100" r=${a} stroke-width=${e}
-              pathLength="100" stroke-dasharray=${c} transform="rotate(-90 100 100)" />`:p}
-      ${Ut(s).map(({angle:d,major:h,label:l})=>{let u=d*Math.PI/180;return j`<line class=${h?"mark major":"mark"} x1="100" y1="21" x2="100" y2=${h?30:27.5}
-            transform="rotate(${d} 100 100)" />
-          <text x=${100+90*Math.sin(u)} y=${100-90*Math.cos(u)}>${l}</text>`})}
-      ${i>0&&i<1?j`<line class="hand" x1="100" y1="100" x2="100" y2=${100-t}
-            style="transform: rotate(${i*360}deg)" />`:p}
-      ${n==="done"?j`<path class="tick" d="M64 102 L90 128 L138 76" />`:p}
-    </svg>`}_controls(t,e){let s=t==="active"?["Pause","pause"]:[t==="paused"?"Resume":"Start","start"];return P`<div class="controls">
-      <button class="primary" @click=${()=>this._call(s[1])}>${s[0]}</button>
-      <button ?disabled=${e==="ready"} @click=${()=>this._call("cancel")}>Reset</button>
-    </div>`}};W(H,"properties",{hass:{attribute:!1},_config:{state:!0},_now:{state:!0},_finished:{state:!0}}),W(H,"styles",[wt,Pt,S`
+              pathLength="100" stroke-dasharray=${l} transform="rotate(-90 100 100)" />`:c}
+      ${qt(i).map(({angle:p,major:d,label:h})=>{let f=p*Math.PI/180;return y`<line class=${d?"mark major":"mark"} x1="100" y1="21" x2="100" y2=${d?30:27.5}
+            transform="rotate(${p} 100 100)" />
+          <text x=${100+89*Math.sin(f)} y=${100-89*Math.cos(f)}>${h}</text>`})}
+      ${n>0&&n<1?y`<line class="hand" x1="100" y1="100" x2="100" y2=${100-t}
+            style="transform: rotate(${n*360}deg)" />`:c}
+      ${r==="done"?y`<path class="tick" d="M64 102 L90 128 L138 76" />`:c}
+    </svg>`}_controls(t,e){let i=t==="active"?["Pause","pause"]:[t==="paused"?"Resume":"Start","start"];return m`<div class="controls">
+      <button class="primary" @click=${()=>this._call(i[1])}>${i[0]}</button>
+      ${e==="ready"?c:m`<button @click=${()=>this._call("cancel")}>Reset</button>`}
+    </div>`}};X(Y,"properties",{hass:{attribute:!1},_config:{state:!0},_now:{state:!0},_finished:{state:!0},_saved:{state:!0},_editingTitle:{state:!0}}),X(Y,"styles",[Qt,Lt,k`
       :host {
         display: block;
         container-type: inline-size;
@@ -183,17 +237,27 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
         font-family: var(--font, inherit);
         font-weight: 500;
       }
+      /* Always side by side: picture on the left, words and buttons on the right. */
       .layout {
         display: grid;
-        gap: 12px;
-        justify-items: center;
+        grid-template-columns: clamp(96px, 42cqi, 230px) minmax(0, 1fr);
+        gap: 14px;
+        align-items: center;
+      }
+      .side {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        align-content: center;
+        min-height: 184px; /* the tallest stage, so the card never changes height */
       }
       header {
         display: flex;
         align-items: center;
-        gap: 10px;
-        justify-self: stretch;
+        gap: 8px;
+        min-height: 32px;
       }
+      header > :nth-last-child(2) { flex: 1; }
       ha-icon {
         flex: none;
         color: var(--accent);
@@ -209,7 +273,6 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
       .dial {
         display: block;
         width: 100%;
-        max-width: 320px;
       }
       .dial circle { fill: none; }
       .dial .face { fill: var(--face); }
@@ -233,18 +296,14 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
       }
       .dial text {
         fill: var(--muted);
-        font-size: 10px;
+        font-size: 15px; /* in dial units, about 11px on a phone */
         text-anchor: middle;
         dominant-baseline: central;
       }
       .ready .wedge,
       .ready .rim { opacity: 0.45; }
 
-      .readout {
-        display: grid;
-        justify-items: center;
-        text-align: center;
-      }
+      .readout { display: grid; }
       .label {
         min-height: 20px;
         font-size: 14px;
@@ -253,7 +312,7 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
       }
       .value {
         min-height: 1.2em;
-        font-size: var(--value-size);
+        font-size: min(var(--value-size), 11cqi);
         font-weight: 700;
         line-height: 1.2;
       }
@@ -265,16 +324,17 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
       }
       .colon { width: 0.3em; }
 
+      .stepper,
+      .presets,
       .controls {
         display: flex;
-        gap: 8px;
-        width: 100%;
-        max-width: 320px;
+        gap: 6px;
       }
+      .presets { flex-wrap: wrap; }
       button {
         flex: 1;
         min-height: 44px;
-        padding: 0 16px;
+        padding: 0 6px;
         font: inherit;
         font-size: 16px;
         color: var(--text);
@@ -283,14 +343,89 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
         border-radius: var(--button-radius);
         cursor: pointer;
       }
+      .stepper button { flex: 0 0 44px; }
+      .presets button {
+        min-width: 32px;
+        min-height: 40px;
+        font-size: 15px;
+      }
+      .cut .presets [aria-pressed='true'],
+      .presets [aria-pressed='true'] {
+        --edge: var(--accent);
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+      .plain {
+        flex: none;
+        width: 32px;
+        min-height: 32px;
+        padding: 0;
+        color: var(--muted);
+        background: none;
+        border: 0;
+      }
+      .plain:focus-visible { outline-offset: -2px; }
+      .icon {
+        display: block;
+        width: 20px;
+        margin: auto;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+      }
+
+      .field {
+        display: flex;
+        flex: 1;
+        align-items: baseline;
+        justify-content: center;
+        gap: 4px;
+        box-sizing: border-box;
+        min-width: 0;
+        height: 44px;
+        padding: 0 4px;
+        font-size: 14px;
+        line-height: 40px;
+        color: var(--muted);
+        border: 1px solid var(--edge);
+        border-radius: var(--field-radius);
+      }
+      .field:focus-within {
+        outline: 2px solid var(--text);
+        outline-offset: -5px;
+      }
+      input {
+        width: 2.4em;
+        min-width: 0;
+        padding: 0;
+        font: inherit;
+        font-size: 20px;
+        font-weight: 700;
+        text-align: center;
+        color: var(--text);
+        background: none;
+        border: 0;
+        outline: none;
+        appearance: textfield;
+      }
+      input::-webkit-inner-spin-button { appearance: none; }
+      @supports (field-sizing: content) {
+        .stepper input { width: auto; field-sizing: content; }
+      }
+      .title-field { height: 32px; line-height: 28px; padding: 0 10px; }
+      .title-field input {
+        width: 100%;
+        font-size: 16px;
+        text-align: start;
+      }
+      .title-field input::placeholder { color: var(--muted); font-weight: 500; opacity: 1; }
       .primary {
         font-weight: 700;
         color: var(--primary-text, var(--text));
         background: var(--primary-fill);
       }
-      .cut .primary { --edge: var(--accent); }
+      .cut .primary { --edge: var(--primary-edge, var(--accent)); }
       .home-assistant .primary { border-color: transparent; }
-      .vibrant-cyberpunk .primary { --edge: #ff2bd6; }
       button:disabled {
         opacity: 0.45;
         cursor: default;
@@ -335,15 +470,20 @@ var Mt=Object.defineProperty;var Tt=(r,t,e)=>t in r?Mt(r,t,{enumerable:!0,config
         .hand { transition: transform 0.25s linear; }
       }
 
-      @container (min-width: 460px) {
+      @container (max-width: 320px) {
         .layout {
-          grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-          grid-template-rows: auto 1fr auto;
-          column-gap: 24px;
+          grid-template-columns: 34cqi minmax(0, 1fr);
+          gap: 10px;
         }
-        .dial { grid-column: 1; grid-row: 1 / -1; align-self: center; }
-        header { grid-column: 2; }
-        .readout { grid-column: 2; align-self: center; justify-self: start; justify-items: start; text-align: start; }
-        .controls { grid-column: 2; }
+        .stepper button { flex-basis: 38px; }
+        .presets button { min-width: 28px; padding: 0; }
+        .controls button { font-size: 15px; padding: 0 2px; }
       }
-    `]);customElements.get("cyber-timer-card")||(customElements.define("cyber-timer-card",H),(window.customCards??=[]).push({type:"cyber-timer-card",name:"Cyber Timer Card",description:"A calm visual countdown for a timer helper, with plain and cyberpunk themes.",preview:!0}));
+      @container (min-width: 440px) {
+        .layout { gap: 24px; }
+        .stepper,
+        .presets,
+        .controls { gap: 8px; }
+        .dial text { font-size: 12px; }
+      }
+    `]);customElements.get("cyber-timer-card")||(customElements.define("cyber-timer-card",Y),(window.customCards??=[]).push({type:"cyber-timer-card",name:"Cyber Timer Card",description:"A calm visual countdown for a timer helper, with plain and cyberpunk themes.",preview:!0}));

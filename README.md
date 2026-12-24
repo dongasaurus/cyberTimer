@@ -1,12 +1,21 @@
 # Cyber Timer Card
 
-A calm visual countdown for Home Assistant. A disc shrinks as time passes, so a child can see how much is left without reading a clock.
+A calm visual countdown for Home Assistant. A disc shrinks as time passes, so a child can see how much is left without reading a clock. The card is always horizontal: picture on the left, words and buttons on the right.
 
 Built for children who benefit from visual timers, including autistic children:
 
 - No flashing, no sound, no red. "Almost done" is orange, "All done" is a green tick.
 - Shows "8 min", not ticking seconds, until the last minute.
 - Same words, buttons and layout in every theme. Only the look changes.
+
+## Set it on the dashboard
+
+No edit mode needed. Before the countdown begins:
+
+- **Time:** tap a quick time, tap − or +, or tap the number and type (`0.5` is 30 seconds).
+- **Title:** off by default. Tap the pencil to add, change or remove one.
+
+Both are remembered for the Home Assistant login that set them. Each card shows one timer, so add a card per timer.
 
 ## Themes
 
@@ -33,11 +42,14 @@ All of these are in the visual editor.
 | --- | --- | --- |
 | `entity` | required | The `timer.*` helper to show |
 | `theme` | `home-assistant` | See above |
-| `name`, `icon` | from the timer | Heading |
+| `presets` | `[5, 10, 15, 30]` | Quick times in minutes. `[]` hides them |
+| `name` | none | Title, until one is set on the card |
+| `icon` | from the timer | Shown beside a title |
+| `lock_title` | `false` | `true` hides the pencil |
 | `time_format` | `minutes` | `minutes`, `clock` (7:42) or `none` (picture only) |
 | `notice_percent` | `20` | When "Almost done" starts. `0` turns it off |
 | `done_text` | `All done` | Words shown at the end |
-| `controls` | `true` | `false` hides the buttons |
+| `display_only` | `false` | `true` hides all buttons |
 
 ## Develop
 
@@ -51,5 +63,5 @@ npm run demo   # then open http://localhost:8000/demo/
 
 ## Credits
 
-Inspired by [ha-visual-timer-card](https://github.com/sdunster/ha-visual-timer-card), [visual-countdown](https://github.com/minthemiddle/visual-countdown) and [visualtimer.com](https://visualtimer.com/). No code was copied.
+Inspired by [simple-timer-card](https://github.com/eyalgal/simple-timer-card), [ha-visual-timer-card](https://github.com/sdunster/ha-visual-timer-card), [visual-countdown](https://github.com/minthemiddle/visual-countdown) and [visualtimer.com](https://visualtimer.com/). No code was copied.
 Font: Chakra Petch, SIL Open Font License 1.1, embedded so nothing loads from the internet.

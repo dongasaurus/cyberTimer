@@ -26,6 +26,7 @@ export const themeTokens = css`
     --primary-fill: color-mix(in srgb, var(--run) 22%, var(--tile));
     --value-size: 34px;
     --button-radius: 22px;
+    --field-radius: 8px;
   }
 
   .subtle-cyberpunk {
@@ -40,6 +41,7 @@ export const themeTokens = css`
     --wedge: #5c5c5c; /* neutral: only the thin rim and the hand carry the accent */
     --hand: var(--accent);
     --primary-fill: var(--tile);
+    --control-edge: var(--edge);
     --value-size: 34px;
   }
   .subtle-cyberpunk.light {
@@ -69,6 +71,8 @@ export const themeTokens = css`
     --rim: #ff2bd6;
     --primary-fill: #ff2bd6;
     --primary-text: #160a2b;
+    --primary-edge: #ff2bd6;
+    --control-edge: #8f66d9; /* quieter than the frame, so Start stands out */
     --line: 2px;
     --value-size: 40px;
   }
@@ -90,7 +94,8 @@ export const themeTokens = css`
 // Top right and bottom left shaved at 45 degrees, with a border that follows the cut.
 export const cutCorners = css`
   .cut,
-  .cut button {
+  .cut .field,
+  .cut button:not(.plain) {
     --c: var(--cut-size);
     --w: var(--line, 1px);
     position: relative;
@@ -100,9 +105,13 @@ export const cutCorners = css`
     box-shadow: none;
     clip-path: polygon(0 0, calc(100% - var(--c)) 0, 100% var(--c), 100% 100%, var(--c) 100%, 0 calc(100% - var(--c)));
   }
-  .cut button { --c: var(--button-cut); }
+  .cut .field,
+  .cut button:not(.plain) { --c: var(--button-cut); }
+  .cut .field,
+  .cut button { --edge: var(--control-edge); }
   .cut::after,
-  .cut button::after {
+  .cut .field::after,
+  .cut button:not(.plain)::after {
     content: '';
     position: absolute;
     inset: 0;
