@@ -1,5 +1,6 @@
 import { LitElement, css, html, nothing } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
+import { version } from '../package.json';
 import { installFont } from './font.js';
 import './row.js';
 import { DEFAULT_THEME, THEMES, cutCorners, themeClasses, themeTokens } from './themes.js';
@@ -43,6 +44,7 @@ class CyberTimerCard extends LitElement {
       notice_percent: 'Show "Almost done" for the last (0 turns it off)',
       done_text: 'Text when finished',
       display_only: 'Display only (hides all buttons)',
+      version: `Version ${version}`,
     };
     const select = (options) => ({ select: { mode: 'dropdown', options } });
     return {
@@ -66,6 +68,7 @@ class CyberTimerCard extends LitElement {
         { name: 'notice_percent', selector: { number: { min: 0, max: 50, step: 5, mode: 'box', unit_of_measurement: '%' } } },
         { name: 'done_text', selector: { text: {} } },
         { name: 'display_only', selector: { boolean: {} } },
+        { name: 'version', type: 'constant' }, // plain text, never saved
       ],
       computeLabel: ({ name }) => labels[name],
     };
@@ -129,6 +132,7 @@ class CyberTimerCard extends LitElement {
 
 if (!customElements.get('cyber-timer-card')) {
   customElements.define('cyber-timer-card', CyberTimerCard);
+  console.info(`Cyber Timer Card ${version}`);
   (window.customCards ??= []).push({
     type: 'cyber-timer-card',
     name: 'Cyber Timer Card',

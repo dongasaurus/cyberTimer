@@ -1,12 +1,13 @@
 {
   "name": "cyber-timer-card",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A calm visual countdown timer card for Home Assistant, with plain and cyberpunk themes.",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "esbuild src/card.js --bundle --format=esm --target=es2021 --minify --legal-comments=inline --outfile=dist/cyber-timer-card.js",
     "test": "vitest run",
+    "version": "npm run build && npm test && git add dist",
     "demo": "npm run build && esbuild --servedir=. --serve=8000"
   },
   "dependencies": {

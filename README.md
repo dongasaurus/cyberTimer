@@ -36,8 +36,16 @@ All colours, the font and the corner sizes live in `src/themes.js`.
 
 1. In Home Assistant, make one or more timers: **Settings > Devices & services > Helpers > Timer**.
 2. Copy `dist/cyber-timer-card.js` to `/config/www/`.
-3. **Settings > Dashboards > Resources > Add**: `/local/cyber-timer-card.js`, type **JavaScript module**.
+3. **Settings > Dashboards > Resources > Add**: `/local/cyber-timer-card.js?v=1.0.0`, type **JavaScript module**. Use the version you copied.
 4. Edit a dashboard, add **Cyber Timer Card**, and pick your timers and theme. Drag to reorder them.
+
+## Update
+
+1. Copy the new `dist/cyber-timer-card.js` over the old one.
+2. In **Resources**, change the number after `?v=` to the new version. Browsers keep the old file for up to a month without this.
+3. Reload the page. The version is at the bottom of the card's settings.
+
+What changed is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Options
 
@@ -72,6 +80,18 @@ npm run demo   # then open http://localhost:8000/demo/
 ```
 
 `npm run build` updates `dist/`, which is committed so Home Assistant can use it directly.
+
+### Versions
+
+The number lives in `package.json`. The build puts it in the card.
+
+| Change | Example | Command |
+| --- | --- | --- |
+| Fix, nothing new | 1.0.0 to 1.0.1 | `npm version patch` |
+| New feature, old cards still work | 1.0.0 to 1.1.0 | `npm version minor` |
+| Existing cards need their settings changed | 1.0.0 to 2.0.0 | `npm version major` |
+
+To release: add the new version to `CHANGELOG.md` and commit, run the command, then `git push --follow-tags`. The command runs the tests, rebuilds `dist/`, commits and tags.
 
 ## Credits
 
