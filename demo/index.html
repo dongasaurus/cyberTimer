@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cyber Timer preview</title>
-<meta name="claude:search" content="Live preview of a visual countdown timer card for Home Assistant. Three cards, plain, subtle cyberpunk and vibrant cyberpunk, show the same three timers as shrinking discs. Tap a time to set it with plus and minus, quick times or typing, and add a title if wanted. Buttons jump the first timer to each stage, show one timer or three, or switch between dark and light mode.">
+<meta name="claude:search" content="Live preview of a visual countdown timer card for Home Assistant. Three cards, plain, subtle cyberpunk and vibrant cyberpunk, show the same three timers as shrinking discs. Tap a time to set it with plus and minus, quick times or typing, and add a title if wanted. Buttons jump the first timer to each stage, show one timer or three, turn on the compact size, or switch between dark and light mode.">
 <style>
   :root {
     color-scheme: dark;
@@ -45,6 +45,7 @@
     <button data-left="0.15">Almost done</button>
     <button data-left="0">Finish in 4 seconds</button>
     <button id="count">One timer</button>
+    <button id="compact" aria-pressed="false">Compact: off</button>
     <button id="mode">Light mode</button>
   </div>
   <div class="cards" id="cards"></div>
@@ -75,7 +76,7 @@ const timers = Object.fromEntries([['timer.one', 600], ['timer.two', 120], ['tim
   ([id, normal]) => [id, { normal, duration: normal, state: 'idle', left: 0, endsAt: 0 }]));
 const ids = Object.keys(timers);
 const saved = {}, watchers = new Set();
-let darkMode = true, one = false;
+let darkMode = true, one = false, compact = false;
 
 const connection = {
   subscribeMessage: async (callback, { key }) => {
@@ -105,7 +106,7 @@ const cards = [
   document.getElementById('cards').append(section);
   return card;
 });
-const configure = () => cards.forEach((card) => card.setConfig({ entities: one ? ids.slice(0, 1) : ids, theme: card.theme }));
+const configure = () => cards.forEach((card) => card.setConfig({ entities: one ? ids.slice(0, 1) : ids, theme: card.theme, compact }));
 
 function push() {
   const states = {};
@@ -158,6 +159,12 @@ document.getElementById('bar').addEventListener('click', ({ target }) => {
   if (target.id === 'count') {
     one = !one;
     target.textContent = one ? 'Three timers' : 'One timer';
+    configure();
+  }
+  if (target.id === 'compact') {
+    compact = !compact;
+    target.textContent = `Compact: ${compact ? 'on' : 'off'}`;
+    target.setAttribute('aria-pressed', compact);
     configure();
   }
   if (target.id === 'mode') {

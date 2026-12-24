@@ -4,6 +4,8 @@ A calm visual countdown for Home Assistant. A disc shrinks as time passes, so a 
 
 One card can hold several timers. Waiting timers are one short line each. A running timer grows to full size, so it stands out.
 
+Short on space? Turn on **Shrink when not in use**. The card then shows only the disc, the title and the time left. Tap it to get everything back. It shrinks again 10 seconds after the last tap, but never while someone is typing.
+
 Built for children who benefit from visual timers, including autistic children:
 
 - No flashing, no sound, no red. "Almost done" is a calm colour change.
@@ -56,6 +58,7 @@ All of these are in the visual editor.
 | `entities` | required | The `timer.*` helpers to show, in order |
 | `theme` | `home-assistant` | See above |
 | `presets` | `[5, 10, 15, 30]` | Quick times in minutes. `[]` hides them |
+| `compact` | `false` | `true` shrinks the card when it is not in use. Tap it to open |
 | `show_names` | `false` | `true` uses each timer's name as its title, until one is set on the card |
 | `lock_title` | `false` | `true` stops titles being changed on the card |
 | `time_format` | `minutes` | `minutes`, `clock` (7:42) or `none` (picture only) |

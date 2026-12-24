@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 (2026-12-24)
+
+- New option: "Shrink when not in use". The card shows only the disc, the title and the time left or "All done". Tap it for the buttons. Off by default.
+
 ## 1.0.0 (2026-12-24)
 
 First release.

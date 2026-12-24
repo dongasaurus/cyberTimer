@@ -374,6 +374,96 @@ describe('several timers', () => {
   });
 });
 
+describe('compact', () => {
+  const small = (row = 0) => query('.row', row).classList.contains('compact');
+  const labels = (row = 0) => [...rows()[row].shadowRoot.querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent);
+  const tap = async (row = 0) => {
+    query('.expand', row).click();
+    await settle();
+  };
+  const wait = async (ms) => {
+    await vi.advanceTimersByTimeAsync(ms);
+    await settle();
+  };
+  beforeEach(() => card.setConfig({ entity: 'timer.t', compact: true }));
+
+  it('is off unless switched on', async () => {
+    card.setConfig({ entity: 'timer.t' });
+    await show('idle');
+    expect(small()).toBe(false);
+  });
+
+  it('shows the disc and the time, without numbers or buttons', async () => {
+    await active(300);
+    expect(query('.wedge')).not.toBeNull();
+    expect(query('.dial text')).toBeNull();
+    expect([text('.label'), text('.value')]).toEqual(['Time left', '5 min']);
+    expect(labels()).toEqual(['Time left, 5 min, show more']);
+    await wait(240_000);
+    expect(text('.value')).toBe('1 min');
+  });
+
+  it('opens on a tap, and shrinks 10 seconds after the last one', async () => {
+    await active(300);
+    await tap();
+    expect(small()).toBe(false);
+    expect(query('.dial text')).not.toBeNull();
+    expect(labels()).toEqual(['Pause', 'Reset']);
+    await wait(8000);
+    query('.dial').dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+    await wait(8000);
+    expect(small()).toBe(false);
+    await wait(2100);
+    expect(small()).toBe(true);
+    expect(callService).not.toHaveBeenCalled();
+  });
+
+  it('opens every timer in the card, and closes the time setter again', async () => {
+    card.setConfig({ entities: ['timer.t', 'timer.b'], compact: true });
+    await showAll({ 'timer.t': helper('idle'), 'timer.b': helper('idle') });
+    expect([small(0), small(1)]).toEqual([true, true]);
+    await tap(1);
+    expect([small(0), small(1)]).toEqual([false, false]);
+    await press('10 min, change time', 1);
+    expect(query('.stepper', 1)).not.toBeNull();
+    await wait(10_100);
+    expect([small(0), small(1)]).toEqual([true, true]);
+    await tap(1);
+    expect(query('.stepper', 1)).toBeNull();
+  });
+
+  it('does not shrink while someone is typing', async () => {
+    await show('idle');
+    await tap();
+    await press('Add a title');
+    query('.title-field input').value = 'Ba';
+    await wait(35_000);
+    expect(query('.title-field input').value).toBe('Ba');
+    query('.title-field input').blur();
+    await wait(10_100);
+    expect([small(), text('.name')]).toEqual([true, 'Ba']);
+  });
+
+  it('keeps "All done", the clock and the bars, and a tap stops the bars', async () => {
+    await active(1);
+    await wait(1000);
+    await show('idle');
+    expect([small(), text('.value')]).toEqual([true, 'All done']);
+    expect([query('.clock') !== null, query('.ringing') !== null]).toEqual([true, true]);
+    await tap();
+    expect([small(), query('.ringing')]).toEqual([false, null]);
+    expect(labels()).toEqual(['Start', 'Reset']);
+    await wait(10_100);
+    expect([small(), text('.value'), query('.ringing')]).toEqual([true, 'All done', null]);
+  });
+
+  it('says when a titled timer is paused', async () => {
+    saved = { title: 'Bath' };
+    await show('paused', { remaining: '0:05:00' });
+    expect([text('.name'), text('.value'), text('.label')]).toEqual(['Bath', '5 min', 'Paused']);
+  });
+});
+
 describe('title', () => {
   it('is off by default, even when the helper has a name', async () => {
     await show('idle');

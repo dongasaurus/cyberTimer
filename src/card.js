@@ -12,10 +12,14 @@ const DEFAULTS = {
   notice_percent: 20,
   done_text: 'All done',
   // Off unless switched on: the settings form shows an unset switch as off.
+  compact: false,
   show_names: false,
   lock_title: false,
   display_only: false,
 };
+
+// With "compact" on, how long the card stays open after the last tap or key press.
+const OPEN_SECONDS = 10;
 
 // The tile and its settings. Each timer inside it is a <cyber-timer-row>.
 class CyberTimerCard extends LitElement {
@@ -23,6 +27,7 @@ class CyberTimerCard extends LitElement {
     hass: { attribute: false },
     _config: { state: true },
     _open: { state: true },
+    _inUse: { state: true },
   };
 
   static getStubConfig(hass) {
@@ -38,6 +43,7 @@ class CyberTimerCard extends LitElement {
       entities: 'Timers',
       theme: 'Theme',
       presets: 'Quick times (minutes)',
+      compact: 'Shrink when not in use (tap the card to open it)',
       show_names: 'Use timer names as titles',
       lock_title: 'Lock titles (hides the title pencil on the card)',
       time_format: 'Time shown',
@@ -55,6 +61,7 @@ class CyberTimerCard extends LitElement {
           name: 'presets',
           selector: { select: { multiple: true, custom_value: true, options: ['1', '2', '5', '10', '15', '20', '30', '45', '60'] } },
         },
+        { name: 'compact', selector: { boolean: {} } },
         { name: 'show_names', selector: { boolean: {} } },
         { name: 'lock_title', selector: { boolean: {} } },
         {
@@ -89,7 +96,7 @@ class CyberTimerCard extends LitElement {
 
   getCardSize() {
     const count = this._timers?.length ?? 1;
-    return count === 1 ? 4 : 2 * count;
+    return count === 1 && !this._config?.compact ? 4 : 2 * count;
   }
 
   getGridOptions() {
@@ -101,13 +108,45 @@ class CyberTimerCard extends LitElement {
     installFont(this.ownerDocument);
   }
 
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this._shrink();
+  }
+
+  _tapped() {
+    if (!this._config.compact) return;
+    this._inUse = true;
+    this._stayOpen();
+  }
+
+  _stayOpen() {
+    if (!this._inUse) return;
+    clearTimeout(this._shrinkTimer);
+    this._shrinkTimer = setTimeout(() => {
+      // Never in the middle of typing a time or title.
+      const typing = this.shadowRoot.activeElement?.shadowRoot?.activeElement?.localName === 'input';
+      if (typing) this._stayOpen();
+      else this._shrink();
+    }, OPEN_SECONDS * 1000);
+  }
+
+  _shrink() {
+    clearTimeout(this._shrinkTimer);
+    this._inUse = false;
+    this._open = undefined;
+  }
+
   render() {
     if (!this._config || !this.hass) return nothing;
     const several = this._timers.length > 1;
-    return html`<ha-card class="tile ${themeClasses(this._config.theme, this.hass)}">
+    const compact = this._config.compact && !this._inUse;
+    return html`<ha-card
+      class="tile ${themeClasses(this._config.theme, this.hass)}"
+      @click=${this._tapped} @keydown=${this._stayOpen} @input=${this._stayOpen} @pointermove=${this._stayOpen}
+    >
       ${repeat(this._timers, (id) => id, (id) => html`<cyber-timer-row
         .hass=${this.hass} .config=${this._config} .entity=${id}
-        .several=${several} .open=${this._open === id}
+        .several=${several} .compact=${compact} .open=${this._open === id}
         @setup-toggle=${({ detail }) => (this._open = detail ? id : undefined)}
       ></cyber-timer-row>`)}
     </ha-card>`;

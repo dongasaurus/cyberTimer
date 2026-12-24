@@ -30,6 +30,7 @@ const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
 /**
  * One timer. Alone in a card it always shows everything. Among several, a waiting timer is one
  * short line until it is opened to set the time, and grows to full size when it runs.
+ * When the card is compact, every timer is a small disc and its words, without buttons.
  */
 class CyberTimerRow extends LitElement {
   static properties = {
@@ -37,6 +38,7 @@ class CyberTimerRow extends LitElement {
     config: { attribute: false },
     entity: { attribute: false },
     several: { attribute: false },
+    compact: { attribute: false },
     open: { attribute: false },
     _now: { state: true },
     _saved: { state: true },
@@ -126,7 +128,7 @@ class CyberTimerRow extends LitElement {
   updated() {
     // When the button in use goes away, keep keyboard users in this timer.
     if (this._hadFocus && !this.shadowRoot.activeElement) {
-      this.renderRoot.querySelector('header button, .open, .primary')?.focus({ preventScroll: true });
+      this.renderRoot.querySelector('.expand, header button, .open, .primary')?.focus({ preventScroll: true });
     }
     if (this.open && this._timer && this._timer.state !== 'idle') this._toggle(false);
     if (this._timer?.state === 'active' && this.isConnected) this._startTicking();
@@ -210,15 +212,18 @@ class CyberTimerRow extends LitElement {
     const value = phase === 'done' ? doneText : format === 'none' ? '' : words(remaining, format);
     const spoken = phase === 'done' ? doneText : `${PHASE_LABEL[phase]}, ${words(remaining, 'minutes')}`;
     const settingUp = phase === 'ready' && !displayOnly;
+    const { compact } = this;
     const short = this.several && phase === 'ready' && !this.open;
-    const dial = this._dial(look, duration, phase === 'done' ? 0 : progress, phase, spoken, short);
+    const dial = this._dial(look, duration, phase === 'done' ? 0 : progress, phase, spoken, short || compact);
     const name = this._title || timer.attributes.friendly_name || this.entity;
 
     const ringing = phase === 'done' && (!this._finishedAt || this._saved.quietAt !== this._finishedAt);
 
-    return html`<div class="${shell} ${phase} ${ringing ? 'ringing' : ''}" role="group" aria-label=${name} @click=${this._touched}>
+    return html`<div class="${shell} ${phase} ${ringing ? 'ringing' : ''} ${compact ? 'compact' : ''}" role="group" aria-label=${name} @click=${this._touched}>
       <i class="dash top"></i><i class="dash bottom"></i>
-      ${short
+      ${compact
+        ? this._compact(dial, this._digits(phase === 'ready' ? words(remaining, format) : value, format, phase), phase, spoken)
+        : short
         ? this._waiting(dial, formatSetTime(duration, format), displayOnly)
         : html`<div class="layout">
             ${dial}
@@ -240,6 +245,22 @@ class CyberTimerRow extends LitElement {
   _icon() {
     const { icon } = this._timer.attributes;
     return icon ? html`<ha-icon .icon=${icon}></ha-icon>` : nothing;
+  }
+
+  // Only the disc, the title and the time. A tap opens the card, which shows the rest.
+  _compact(dial, value, phase, spoken) {
+    const title = this._title;
+    const label = PHASE_LABEL[phase] ? html`<span class="label">${PHASE_LABEL[phase]}</span>` : nothing;
+    return html`<button class="plain expand" aria-label="${title ? `${title}, ` : ''}${spoken}, show more">
+      ${dial}
+      <span class="readout">
+        ${title ? html`<span class="name">${this._icon()}${title}</span>` : label}
+        <span class="line">
+          ${value ? html`<span class="value">${value}</span>` : nothing}
+          ${title ? label : nothing}
+        </span>
+      </span>
+    </button>`;
   }
 
   // One short line: tap the time to set it, or just start.
@@ -567,6 +588,27 @@ class CyberTimerRow extends LitElement {
         color: var(--muted);
       }
       .short .primary { padding: 0 20px; }
+      .row.compact { padding: 0; } /* the whole row is one button */
+      .expand {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr);
+        gap: 12px;
+        align-items: center;
+        width: 100%;
+        padding: 12px 16px;
+        text-align: start;
+        color: var(--text);
+      }
+      .expand .value {
+        min-height: 0;
+        font-size: 26px;
+      }
+      .line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 8px;
+      }
       .name {
         display: flex;
         align-items: center;
