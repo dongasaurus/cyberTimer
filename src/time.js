@@ -16,6 +16,17 @@ export function remainingSeconds(stateObj, now) {
   return parseDuration(duration);
 }
 
+/** How long the bars and the ringing clock stay after a timer ends. */
+export const ALARM_SECONDS = 300;
+
+/** The moment an idle timer ran out, or undefined if it was reset. "before" is its last known state. */
+export function finishTime(timer, before, now) {
+  const how = timer.attributes.last_transition;
+  // Home Assistant says how it ended. Older versions do not, so there the clock decides.
+  const finished = how ? how === 'finished' : before?.state === 'active' && remainingSeconds(before, now) < 1.5;
+  return finished ? Date.parse(timer.last_changed) || now : undefined;
+}
+
 /** Calm by default: whole minutes, then seconds only in the last minute. */
 export function formatTime(seconds, format) {
   const s = Math.ceil(seconds);

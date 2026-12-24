@@ -43,7 +43,7 @@
     <button data-left="1">Ready</button>
     <button data-left="0.72">Running</button>
     <button data-left="0.15">Almost done</button>
-    <button data-left="0">Last 4 seconds</button>
+    <button data-left="0">Finish in 4 seconds</button>
     <button id="count">One timer</button>
     <button id="mode">Light mode</button>
   </div>
@@ -86,6 +86,7 @@ const connection = {
   },
 };
 const callWS = async ({ key, value }) => {
+  if (!key) throw new Error('Only saved settings exist in this pretend Home Assistant');
   saved[key] = value;
   for (const watcher of watchers) if (watcher.key === key) watcher.callback({ value });
 };
@@ -109,11 +110,12 @@ const configure = () => cards.forEach((card) => card.setConfig({ entities: one ?
 function push() {
   const states = {};
   for (const [id, t] of Object.entries(timers)) {
-    const attributes = { duration: hms(t.state === 'idle' ? t.normal : t.duration) };
+    const attributes = { duration: hms(t.state === 'idle' ? t.normal : t.duration), last_transition: t.how ?? null };
     if (t.state === 'active') attributes.finishes_at = new Date(t.endsAt).toISOString();
     if (t.state === 'paused') attributes.remaining = hms(t.left);
     // Like Home Assistant, reuse the object while nothing about it changed.
-    if (JSON.stringify(t.shown) !== JSON.stringify({ state: t.state, attributes })) t.shown = { state: t.state, attributes };
+    const { last_changed, ...shown } = t.shown ?? {};
+    if (JSON.stringify(shown) !== JSON.stringify({ state: t.state, attributes })) t.shown = { state: t.state, attributes, last_changed: new Date().toISOString() };
     states[id] = t.shown;
   }
   for (const card of cards) card.hass = { states, themes: { darkMode }, callService, callWS, connection };
@@ -122,7 +124,8 @@ function run(t, seconds) {
   clearTimeout(t.timeout);
   t.endsAt = Date.now() + seconds * 1000;
   t.state = 'active';
-  t.timeout = setTimeout(() => { t.state = 'idle'; push(); }, seconds * 1000);
+  t.how = 'started';
+  t.timeout = setTimeout(() => { t.state = 'idle'; t.how = 'finished'; push(); }, seconds * 1000);
   push();
 }
 function callService(_, service, { entity_id: id, duration }) {
@@ -133,15 +136,20 @@ function callService(_, service, { entity_id: id, duration }) {
     return run(t, t.duration);
   }
   clearTimeout(t.timeout);
-  if (service === 'pause') { t.left = (t.endsAt - Date.now()) / 1000; t.state = 'paused'; }
-  if (service === 'cancel') t.state = 'idle';
+  if (service === 'pause') { t.left = (t.endsAt - Date.now()) / 1000; t.state = 'paused'; t.how = 'paused'; }
+  if (service === 'cancel') { t.state = 'idle'; t.how = 'cancelled'; }
   push();
 }
 document.getElementById('bar').addEventListener('click', ({ target }) => {
   const part = target.dataset.left;
   if (part === '1') {
-    for (const id of ids) callService('timer', 'cancel', { entity_id: id });
-    for (const card of cards) for (const row of card.shadowRoot.querySelectorAll('cyber-timer-row')) row._finished = false;
+    for (const id of ids) {
+      if (timers[id].state !== 'idle') callService('timer', 'cancel', { entity_id: id });
+      else if (timers[id].how === 'finished') {
+        const key = `cyber-timer-card.${id}`;
+        callWS({ key, value: { ...saved[key], clearedAt: Date.parse(timers[id].shown.last_changed) } });
+      }
+    }
   } else if (part) {
     const t = timers[ids[0]];
     if (t.state === 'idle') t.duration = saved[`cyber-timer-card.${ids[0]}`]?.seconds ?? t.normal;

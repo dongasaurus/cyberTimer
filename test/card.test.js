@@ -4,7 +4,7 @@ import '../src/card.js';
 import { THEMES } from '../src/themes.js';
 
 const START = Date.parse('2026-01-01T10:00:00Z');
-let card, callService, saved, watchers;
+let card, callService, saved, watchers, history;
 
 const rows = () => [...card.shadowRoot.querySelectorAll('cyber-timer-row')];
 const settle = async () => {
@@ -27,7 +27,8 @@ const connection = {
     return () => watchers.delete(callback);
   },
 };
-const callWS = vi.fn(async ({ value }) => {
+const callWS = vi.fn(async ({ type, value }) => {
+  if (type === 'history/history_during_period') return history;
   saved = value;
   for (const callback of watchers) callback({ value });
 });
@@ -55,12 +56,138 @@ beforeEach(() => {
   callService = vi.fn();
   callWS.mockClear();
   saved = null;
+  history = { 'timer.t': [{ s: 'active' }], 'timer.b': [{ s: 'active' }] };
   watchers = new Set();
   setup();
 });
 afterEach(() => {
   document.body.replaceChildren();
   vi.useRealTimers();
+});
+
+describe('when a timer has finished', () => {
+  const MINUTE = 60_000;
+  const ended = (how = 'finished', at = Date.now(), extra) => ({
+    ...helper('idle', { last_transition: how, ...extra }),
+    last_changed: new Date(at).toISOString(),
+  });
+  const showEnded = (...how) => showAll({ 'timer.t': ended(...how) });
+  const bars = (row) => query('.ringing', row) !== null;
+  const clock = (row) => query('.clock', row) !== null;
+  const wait = async (ms) => {
+    await vi.advanceTimersByTimeAsync(ms);
+    await settle();
+  };
+  const reload = async (states) => {
+    document.body.replaceChildren();
+    setup();
+    await showAll(states);
+  };
+
+  it('shows bars and a ringing clock for five minutes', async () => {
+    await active(1);
+    await wait(1000);
+    await showEnded();
+    expect([bars(), clock()]).toEqual([true, true]);
+    await wait(5 * MINUTE - 1000);
+    expect([bars(), clock()]).toEqual([true, true]);
+    await wait(1100);
+    expect([bars(), clock(), text('.label')]).toEqual([false, false, 'Ready']);
+  });
+
+  it('stops the bars on a tap anywhere, but keeps the clock', async () => {
+    await active(1);
+    await wait(1000);
+    await showEnded();
+    query('.dial').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    await settle();
+    expect([bars(), clock(), text('.value')]).toEqual([false, true, 'All done']);
+    expect(callService).not.toHaveBeenCalled();
+    await wait(5 * MINUTE);
+    expect(clock()).toBe(false);
+  });
+
+  it('rings after a page reload, but not once it was tapped or cleared', async () => {
+    const states = { 'timer.t': ended('finished', Date.now() - MINUTE) };
+    await showAll(states);
+    expect(bars()).toBe(true);
+    query('.row').click();
+    await wait(500);
+    await reload(states);
+    expect([bars(), clock()]).toEqual([false, true]);
+    await press('Reset');
+    await wait(500);
+    await reload(states);
+    expect(clock()).toBe(false);
+  });
+
+  it('waits for what is saved, so a dealt-with alarm does not flash up', async () => {
+    const { subscribeMessage } = connection;
+    let answer;
+    connection.subscribeMessage = async (callback) => ((answer = callback), () => {});
+    const timer = ended();
+    await showAll({ 'timer.t': timer });
+    expect(clock()).toBe(false);
+    answer({ value: { quietAt: Date.parse(timer.last_changed) } });
+    await settle();
+    expect([bars(), clock()]).toEqual([false, true]);
+    connection.subscribeMessage = subscribeMessage;
+  });
+
+  it('rings again the next time', async () => {
+    await showEnded();
+    query('.row').click();
+    await active(1);
+    await wait(1000);
+    await showEnded();
+    expect(bars()).toBe(true);
+  });
+
+  it.each([
+    ['was reset', () => ended('cancelled')],
+    ['ended over five minutes ago', () => ended('finished', Date.now() - 6 * MINUTE)],
+  ])('stays quiet if the timer %s', async (_, timer) => {
+    await showAll({ 'timer.t': timer() });
+    expect([bars(), clock()]).toEqual([false, false]);
+  });
+
+  it('stays quiet if an old finished timer was only edited', async () => {
+    history = { 'timer.t': [{ s: 'idle' }] };
+    await showEnded();
+    expect(clock()).toBe(false);
+  });
+
+  it('rings when a sleeping page catches up', async () => {
+    await showEnded('cancelled', Date.now() - 60 * MINUTE);
+    await showEnded('finished', Date.now() - MINUTE);
+    expect(bars()).toBe(true);
+  });
+
+  it('keeps ringing if the timer is edited meanwhile', async () => {
+    await active(1);
+    await wait(1000);
+    await showEnded();
+    history = { 'timer.t': [{ s: 'idle' }] };
+    await wait(MINUTE);
+    await showEnded();
+    expect(bars()).toBe(true);
+  });
+
+  it('without any history, trusts the timer unless a restart could have restored it', async () => {
+    history = {};
+    await showEnded();
+    expect(bars()).toBe(true);
+    await reload({ 'timer.t': ended('finished', Date.now(), { restore: true }) });
+    expect(bars()).toBe(false);
+  });
+
+  it('only the tapped timer goes quiet', async () => {
+    card.setConfig({ entities: ['timer.t', 'timer.b'] });
+    await showAll({ 'timer.t': ended(), 'timer.b': ended() });
+    query('.row', 1).click();
+    await settle();
+    expect([bars(0), bars(1)]).toEqual([true, false]);
+  });
 });
 
 describe('stages', () => {
@@ -75,7 +202,7 @@ describe('stages', () => {
     vi.advanceTimersByTime(110_000);
     await show('idle');
     expect(text('.value')).toBe('All done');
-    expect(query('.tick')).not.toBeNull();
+    expect(query('.clock')).not.toBeNull();
     expect(query('.wedge').getAttribute('stroke-dasharray')).toBe('0.000 100');
   });
 

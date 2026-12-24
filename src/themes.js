@@ -24,7 +24,12 @@ export const themeTokens = css`
     --muted: var(--secondary-text-color, #727272);
     --run: var(--primary-color, #03a9f4);
     --notice: var(--warning-color, #ffa600);
-    --good: var(--success-color, #43a047);
+    --alarm: var(--primary-color, #03a9f4);
+    --clock-body: var(--tile);
+    --clock-line: var(--alarm);
+    --clock-bell: var(--alarm);
+    --clock-hand: var(--text);
+    --clock-wave: var(--alarm);
     --face: color-mix(in srgb, var(--text) 10%, var(--tile));
     --wedge: var(--accent);
     --hand: var(--text);
@@ -41,7 +46,12 @@ export const themeTokens = css`
     --muted: #9b9b9b;
     --run: #00d9ff;
     --notice: #ffa600;
-    --good: #28d411;
+    --alarm: var(--notice);
+    --clock-body: var(--tile); /* a neutral clock: only what rings carries the accent */
+    --clock-line: var(--text);
+    --clock-bell: var(--alarm);
+    --clock-hand: var(--text);
+    --clock-wave: var(--alarm);
     --face: #262626;
     --wedge: #5c5c5c; /* neutral: only the thin rim and the hand carry the accent */
     --hand: var(--accent);
@@ -56,8 +66,7 @@ export const themeTokens = css`
     --text: #212121;
     --muted: #727272;
     --run: #0096b0; /* accents darkened to 3:1 on the dial face */
-    --notice: #bd7b00;
-    --good: #1e9f0d;
+    --notice: #d56a00;
     --face: #f0f0f0;
     --wedge: #c4c4c4;
   }
@@ -70,7 +79,12 @@ export const themeTokens = css`
     --muted: #c9b8ee;
     --run: #00e5ff;
     --notice: #ffe600;
-    --good: #39ff14;
+    --alarm: #ff2bd6;
+    --clock-body: #00e5ff;
+    --clock-line: #ff2bd6;
+    --clock-bell: #ffe600;
+    --clock-hand: #160a2b;
+    --clock-wave: #39ff14;
     --face: #2b1650;
     --wedge: var(--accent);
     --hand: #ffffff;
@@ -94,7 +108,7 @@ export const themeTokens = css`
   .ready,
   .running { --accent: var(--run); }
   .notice { --accent: var(--notice); }
-  .done { --accent: var(--good); }
+  .done { --accent: var(--alarm); }
   .paused { --accent: var(--muted); }
 `;
 

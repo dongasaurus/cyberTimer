@@ -121,6 +121,7 @@ class CyberTimerCard extends LitElement {
         padding: 0;
         background: var(--tile);
       }
+      .home-assistant { overflow: hidden; } /* keeps the bars inside the rounded corners */
       cyber-timer-row + cyber-timer-row { border-top: 1px solid var(--divider); }
     `,
   ];

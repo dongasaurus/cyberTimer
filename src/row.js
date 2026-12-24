@@ -1,9 +1,11 @@
 import { LitElement, css, html, nothing, svg } from 'lit';
 import { live } from 'lit/directives/live.js';
+import { alarmIcon } from './alarm-icon.js';
+import { stateBefore } from './history.js';
 import { saveSettings, watchSettings } from './settings.js';
 import { THEMES, cutCorners, themeClasses, themeTokens } from './themes.js';
 import {
-  MAX_MINUTES, clampMinutes, dialMarks, formatSetTime, formatTime, minutesText, parseDuration,
+  ALARM_SECONDS, MAX_MINUTES, clampMinutes, dialMarks, finishTime, formatSetTime, formatTime, minutesText, parseDuration,
   parsePresets, remainingSeconds, stepSeconds, toDuration,
 } from './time.js';
 
@@ -37,7 +39,6 @@ class CyberTimerRow extends LitElement {
     several: { attribute: false },
     open: { attribute: false },
     _now: { state: true },
-    _finished: { state: true },
     _saved: { state: true },
     _editingTitle: { state: true },
   };
@@ -55,6 +56,7 @@ class CyberTimerRow extends LitElement {
   disconnectedCallback() {
     super.disconnectedCallback();
     this._stopTicking();
+    clearTimeout(this._alarmEnd);
     if (this._saveTimer) this._save();
     this._watch();
   }
@@ -70,7 +72,9 @@ class CyberTimerRow extends LitElement {
     this._watching = entity;
     this._unwatch?.then((stop) => stop()).catch(() => {});
     this._unwatch = entity && watchSettings(this.hass, entity, (saved) => {
-      if (this._watching === entity && !this._saveTimer) this._saved = saved;
+      if (this._watching !== entity) return;
+      this._loaded = true;
+      if (!this._saveTimer) this._saved = saved;
     });
   }
 
@@ -101,13 +105,22 @@ class CyberTimerRow extends LitElement {
     if (timer?.state !== 'idle') this._editingTitle = false;
     if (!timer || timer === this._previous) return;
     const before = this._previous;
-    if (timer.state !== 'idle') {
-      this._finished = false;
-    } else if (before?.state === 'active') {
-      // Reset and finished both end as "idle". Only the clock tells them apart.
-      this._finished = remainingSeconds(before, this._now) < 1.5;
-    }
     this._previous = timer;
+    if (before?.state === 'idle' && timer.state === 'idle' && before.last_changed === timer.last_changed) return;
+    const at = timer.state === 'idle' ? finishTime(timer, before, this._now) : undefined;
+    if (at && before?.state !== 'active') this._confirmFinish(timer, at);
+    else this._finishedAt = at;
+  }
+
+  // The card did not see this timer run out: the page was closed or asleep. Editing a timer
+  // or restarting Home Assistant looks the same, so ask the history before ringing.
+  async _confirmFinish(timer, at) {
+    if (this._now - at >= ALARM_SECONDS * 1000) return;
+    const was = await stateBefore(this.hass, this.entity, at);
+    const ranOut = was ? was === 'active' || was === 'paused' : !timer.attributes.restore;
+    if (!ranOut || this._previous !== timer) return;
+    this._finishedAt = at;
+    this.requestUpdate();
   }
 
   updated() {
@@ -118,6 +131,10 @@ class CyberTimerRow extends LitElement {
     if (this.open && this._timer && this._timer.state !== 'idle') this._toggle(false);
     if (this._timer?.state === 'active' && this.isConnected) this._startTicking();
     else this._stopTicking();
+    clearTimeout(this._alarmEnd);
+    if (this._justFinished && this.isConnected) {
+      this._alarmEnd = setTimeout(() => this.requestUpdate(), this._finishedAt + ALARM_SECONDS * 1000 - Date.now());
+    }
   }
 
   _startTicking() {
@@ -136,7 +153,19 @@ class CyberTimerRow extends LitElement {
       if (progress <= 0) return 'done';
       return progress * 100 <= this.config.notice_percent ? 'notice' : 'running';
     }
-    return this._finished ? 'done' : 'ready';
+    return this._justFinished ? 'done' : 'ready';
+  }
+
+  // For five minutes, unless someone presses Reset. Waits for what is saved, so that
+  // an alarm already dealt with does not flash up when the page is loaded again.
+  get _justFinished() {
+    const at = this._finishedAt;
+    return Boolean(at && this._loaded) && this._saved.clearedAt !== at && this._now - at < ALARM_SECONDS * 1000;
+  }
+
+  // Any tap on the timer stops the bars. The ringing clock stays for its five minutes.
+  _touched() {
+    if (this._justFinished && this._saved.quietAt !== this._finishedAt) this._set({ quietAt: this._finishedAt });
   }
 
   get _chosen() {
@@ -144,8 +173,10 @@ class CyberTimerRow extends LitElement {
   }
 
   _call(service) {
-    this._finished = false;
-    if (service === 'cancel' && this._timer.state === 'idle') return; // just clears "All done"
+    if (service === 'cancel' && this._timer.state === 'idle') {
+      this._set({ clearedAt: this._finishedAt }); // nothing is running, so just clear "All done"
+      return;
+    }
     const data = { entity_id: this.entity };
     // Resuming must not send a time, or the countdown would begin again.
     if (service === 'start' && this._timer.state === 'idle') data.duration = toDuration(this._chosen);
@@ -183,7 +214,9 @@ class CyberTimerRow extends LitElement {
     const dial = this._dial(look, duration, phase === 'done' ? 0 : progress, phase, spoken, short);
     const name = this._title || timer.attributes.friendly_name || this.entity;
 
-    return html`<div class="${shell} ${phase}" role="group" aria-label=${name}>
+    const ringing = phase === 'done' && (!this._finishedAt || this._saved.quietAt !== this._finishedAt);
+
+    return html`<div class="${shell} ${phase} ${ringing ? 'ringing' : ''}" role="group" aria-label=${name} @click=${this._touched}>
       <i class="dash top"></i><i class="dash bottom"></i>
       ${short
         ? this._waiting(dial, formatSetTime(duration, format), displayOnly)
@@ -320,8 +353,9 @@ class CyberTimerRow extends LitElement {
     return [...value].map((c) => html`<span class=${c === ':' ? 'colon' : 'digit'}>${c}</span>`);
   }
 
-  _dial({ wedgeRadius, rimWidth }, duration, progress, phase, spoken, short) {
+  _dial(look, duration, progress, phase, spoken, short) {
     const dash = `${(progress * 100).toFixed(3)} 100`;
+    const { wedgeRadius, rimWidth } = look;
     const rimRadius = 78 - rimWidth / 2;
     return html`<svg class="dial" viewBox=${short ? '20 20 160 160' : '0 0 200 200'} role="img" aria-label=${spoken}>
       <circle class="face" cx="100" cy="100" r=${wedgeRadius} />
@@ -344,7 +378,7 @@ class CyberTimerRow extends LitElement {
         ? svg`<line class="hand" x1="100" y1="100" x2="100" y2=${100 - wedgeRadius}
             style="transform: rotate(${progress * 360}deg)" />`
         : nothing}
-      ${phase === 'done' ? svg`<path class="tick" d="M64 102 L90 128 L138 76" />` : nothing}
+      ${phase === 'done' ? alarmIcon(look.cut) : nothing}
     </svg>`;
   }
 
@@ -428,10 +462,21 @@ class CyberTimerRow extends LitElement {
         stroke-width: 2;
         transform-origin: 100px 100px;
       }
-      .tick {
+      .clock {
         fill: none;
-        stroke: var(--accent);
-        stroke-width: 12;
+        stroke-width: 6;
+      }
+      .clock.round {
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .clock-line { stroke: var(--clock-line); }
+      .clock-body { fill: var(--clock-body); }
+      .clock-bell { fill: var(--clock-bell); }
+      .clock-hand { stroke: var(--clock-hand); }
+      .clock-wave {
+        stroke: var(--clock-wave);
+        stroke-width: 5;
       }
       .dial text {
         fill: var(--muted);
@@ -603,18 +648,30 @@ class CyberTimerRow extends LitElement {
         outline-offset: -6px;
       }
 
-      /* Steady stripes, for the "Almost done" notice in the vibrant theme only. */
-      .dash { display: none; }
-      .vibrant-cyberpunk.notice .dash {
-        display: block;
+      /* Slanted bars along the top and bottom: moving once a timer has finished, until it is
+         tapped. The vibrant theme also has still ones for "Almost done". */
+      .dash {
+        --slant: 22.627px; /* one stripe and gap, 16px, measured along the bar */
+        display: none;
         position: absolute;
         left: 0;
         right: 0;
         height: 6px;
-        background: repeating-linear-gradient(-45deg, var(--accent) 0 8px, transparent 8px 16px);
+        overflow: hidden;
+        pointer-events: none;
       }
       .dash.top { top: 0; }
       .dash.bottom { bottom: 0; }
+      .dash::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 0 calc(-1 * var(--slant));
+        background: repeating-linear-gradient(-45deg, var(--accent) 0 8px, transparent 8px 16px);
+      }
+      .vibrant-cyberpunk.notice .dash,
+      .ringing .dash { display: block; }
+      .ringing { cursor: pointer; }
+      .ringing .dash { height: 8px; }
 
       .missing {
         margin: 0;
@@ -629,12 +686,16 @@ class CyberTimerRow extends LitElement {
         clip-path: inset(50%);
       }
 
+      @keyframes slide {
+        to { transform: translateX(var(--slant)); }
+      }
       @media (prefers-reduced-motion: no-preference) {
         .wedge,
         .rim {
           transition: stroke-dasharray 0.25s linear, stroke 0.6s ease;
         }
         .hand { transition: transform 0.25s linear; }
+        .ringing .dash::before { animation: slide 1.2s linear infinite; }
       }
 
       /* Phones: make room so a time such as 120 is never cut off. */

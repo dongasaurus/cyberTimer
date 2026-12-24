@@ -6,7 +6,9 @@ One card can hold several timers. Waiting timers are one short line each. A runn
 
 Built for children who benefit from visual timers, including autistic children:
 
-- No flashing, no sound, no red. "Almost done" is orange, "All done" is a green tick.
+- No flashing, no sound, no red. "Almost done" is a calm colour change.
+- When time is up: "All done", a ringing alarm clock in the circle, and moving bars above and below. A tap anywhere on that timer stops the bars. The clock stays for 5 minutes, or until **Reset** or **Start**.
+- If the device is set to reduce motion, the bars stay still.
 - Shows "8 min", not ticking seconds, until the last minute.
 - Same words, buttons and layout in every theme. Only the look changes.
 
