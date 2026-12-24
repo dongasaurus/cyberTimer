@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 (2026-12-24)
+
+- New options: a different theme while running, almost done, paused or finished.
+- A card with "Shrink when not in use" now shrinks when you tap somewhere else on the page.
+- Fixed: that card could stay open until the page was reloaded, after tapping the time or title box or while a mouse moved over it.
+
 ## 1.1.0 (2026-12-24)
 
 - New option: "Shrink when not in use". The card shows only the disc, the title and the time left or "All done". Tap it for the buttons. Off by default.

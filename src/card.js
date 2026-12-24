@@ -3,7 +3,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { version } from '../package.json';
 import { installFont } from './font.js';
 import './row.js';
-import { DEFAULT_THEME, THEMES, cutCorners, themeClasses, themeTokens } from './themes.js';
+import { DEFAULT_THEME, STATUS_THEMES, THEMES, cutCorners, themeClasses, themeTokens } from './themes.js';
 
 const DEFAULTS = {
   theme: DEFAULT_THEME,
@@ -20,6 +20,12 @@ const DEFAULTS = {
 
 // With "compact" on, how long the card stays open after the last tap or key press.
 const OPEN_SECONDS = 10;
+// Longer while a time or title is being typed. Not forever: a tablet keeps the box selected
+// after its keyboard is put away.
+const TYPING_SECONDS = 60;
+// A tap elsewhere shrinks the card, but only once that tap has landed. Shrinking at once would
+// move the page under the finger, and press the wrong thing.
+const TAP_LANDS_MS = 500;
 
 // The tile and its settings. Each timer inside it is a <cyber-timer-row>.
 class CyberTimerCard extends LitElement {
@@ -28,7 +34,13 @@ class CyberTimerCard extends LitElement {
     _config: { state: true },
     _open: { state: true },
     _inUse: { state: true },
+    _themes: { state: true },
   };
+
+  constructor() {
+    super();
+    this._themes = {}; // the theme each timer has now, by entity
+  }
 
   static getStubConfig(hass) {
     const entity = Object.keys(hass?.states ?? {}).find((id) => id.startsWith('timer.'));
@@ -42,6 +54,10 @@ class CyberTimerCard extends LitElement {
     const labels = {
       entities: 'Timers',
       theme: 'Theme',
+      theme_running: 'While running',
+      theme_almost_done: 'Almost done',
+      theme_paused: 'Paused',
+      theme_finished: 'Finished',
       presets: 'Quick times (minutes)',
       compact: 'Shrink when not in use (tap the card to open it)',
       show_names: 'Use timer names as titles',
@@ -53,10 +69,18 @@ class CyberTimerCard extends LitElement {
       version: `Version ${version}`,
     };
     const select = (options) => ({ select: { mode: 'dropdown', options } });
+    const themes = select(Object.entries(THEMES).map(([value, { label }]) => ({ value, label })));
     return {
       schema: [
         { name: 'entities', required: true, selector: { entity: { domain: 'timer', multiple: true, reorder: true } } },
-        { name: 'theme', selector: select(Object.entries(THEMES).map(([value, { label }]) => ({ value, label }))) },
+        { name: 'theme', selector: themes },
+        {
+          name: 'status_themes',
+          type: 'expandable',
+          flatten: true,
+          title: 'Change theme with the timer status',
+          schema: Object.values(STATUS_THEMES).map((name) => ({ name, selector: themes })),
+        },
         {
           name: 'presets',
           selector: { select: { multiple: true, custom_value: true, options: ['1', '2', '5', '10', '15', '20', '30', '45', '60'] } },
@@ -78,6 +102,10 @@ class CyberTimerCard extends LitElement {
         { name: 'version', type: 'constant' }, // plain text, never saved
       ],
       computeLabel: ({ name }) => labels[name],
+      computeHelper: ({ name }) => {
+        if (name === 'theme_running') return 'Empty: same as the theme above, which is used when ready';
+        return name.startsWith('theme_') ? 'Empty: same as while running' : undefined;
+      },
     };
   }
 
@@ -87,10 +115,12 @@ class CyberTimerCard extends LitElement {
     if (!listed.every((id) => typeof id === 'string' && id.startsWith('timer.'))) {
       throw new Error('Choose at least one timer (entities that start with "timer.")');
     }
-    if (config.theme && !THEMES[config.theme]) {
-      throw new Error(`Unknown theme "${config.theme}". Use one of: ${Object.keys(THEMES).join(', ')}`);
+    for (const theme of [config.theme, ...Object.values(STATUS_THEMES).map((name) => config[name])]) {
+      if (theme && !THEMES[theme]) {
+        throw new Error(`Unknown theme "${theme}". Use one of: ${Object.keys(THEMES).join(', ')}`);
+      }
     }
-    this._config = { ...DEFAULTS, ...config };
+    this._config = { ...DEFAULTS, ...config, theme: config.theme || DEFAULT_THEME };
     this._timers = [...new Set(listed)];
   }
 
@@ -115,39 +145,69 @@ class CyberTimerCard extends LitElement {
 
   _tapped() {
     if (!this._config.compact) return;
+    if (!this._inUse) this._watchOutside(true);
+    clearTimeout(this._leaveTimer);
     this._inUse = true;
     this._stayOpen();
+  }
+
+  get _typingIn() {
+    const focused = this.shadowRoot.activeElement?.shadowRoot?.activeElement;
+    return focused?.localName === 'input' ? focused : undefined;
   }
 
   _stayOpen() {
     if (!this._inUse) return;
     clearTimeout(this._shrinkTimer);
-    this._shrinkTimer = setTimeout(() => {
-      // Never in the middle of typing a time or title.
-      const typing = this.shadowRoot.activeElement?.shadowRoot?.activeElement?.localName === 'input';
-      if (typing) this._stayOpen();
-      else this._shrink();
-    }, OPEN_SECONDS * 1000);
+    this._shrinkTimer = setTimeout(() => this._shrink(), (this._typingIn ? TYPING_SECONDS : OPEN_SECONDS) * 1000);
   }
 
   _shrink() {
     clearTimeout(this._shrinkTimer);
+    clearTimeout(this._leaveTimer);
+    this._watchOutside(false);
     this._inUse = false;
     this._open = undefined;
+    this._typingIn?.blur(); // keeps what was typed
+  }
+
+  _watchOutside(on) {
+    this._outside ??= (event) => {
+      const outside = !event.composedPath().includes(this);
+      if (event.type === 'pointerdown') this._pressedOutside = outside;
+      // Scrolling ends in "pointercancel" instead, so it does not count as a tap.
+      else if (outside && this._pressedOutside) {
+        clearTimeout(this._leaveTimer);
+        this._leaveTimer = setTimeout(() => this._shrink(), TAP_LANDS_MS);
+      }
+    };
+    for (const type of ['pointerdown', 'pointerup']) {
+      window[on ? 'addEventListener' : 'removeEventListener'](type, this._outside, true);
+    }
+  }
+
+  // The frame wears the timers' theme if they all agree. If not, it keeps the main theme, and
+  // each timer that differs gets a frame of its own.
+  get _frame() {
+    const [first, ...others] = this._timers.map((id) => this._themes[id] ?? this._config.theme);
+    return others.every((theme) => theme === first) ? first : this._config.theme;
   }
 
   render() {
     if (!this._config || !this.hass) return nothing;
     const several = this._timers.length > 1;
     const compact = this._config.compact && !this._inUse;
+    const frame = this._frame;
     return html`<ha-card
-      class="tile ${themeClasses(this._config.theme, this.hass)}"
-      @click=${this._tapped} @keydown=${this._stayOpen} @input=${this._stayOpen} @pointermove=${this._stayOpen}
+      class="tile ${themeClasses(frame, this.hass)}"
+      @click=${this._tapped} @keydown=${this._stayOpen} @input=${this._stayOpen}
+      @focusin=${this._stayOpen} @focusout=${this._stayOpen}
     >
       ${repeat(this._timers, (id) => id, (id) => html`<cyber-timer-row
         .hass=${this.hass} .config=${this._config} .entity=${id}
-        .several=${several} .compact=${compact} .open=${this._open === id}
+        .several=${several} .compact=${compact} .open=${this._open === id} .frame=${frame}
         @setup-toggle=${({ detail }) => (this._open = detail ? id : undefined)}
+        @theme-change=${({ detail }) => (this._themes = { ...this._themes, [id]: detail })}
       ></cyber-timer-row>`)}
     </ha-card>`;
   }

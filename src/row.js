@@ -3,7 +3,7 @@ import { live } from 'lit/directives/live.js';
 import { alarmIcon } from './alarm-icon.js';
 import { stateBefore } from './history.js';
 import { saveSettings, watchSettings } from './settings.js';
-import { THEMES, cutCorners, themeClasses, themeTokens } from './themes.js';
+import { THEMES, cutCorners, themeClasses, themeFor, themeTokens } from './themes.js';
 import {
   ALARM_SECONDS, MAX_MINUTES, clampMinutes, dialMarks, finishTime, formatSetTime, formatTime, minutesText, parseDuration,
   parsePresets, remainingSeconds, stepSeconds, toDuration,
@@ -39,6 +39,7 @@ class CyberTimerRow extends LitElement {
     entity: { attribute: false },
     several: { attribute: false },
     compact: { attribute: false },
+    frame: { attribute: false }, // the theme of the card around it
     open: { attribute: false },
     _now: { state: true },
     _saved: { state: true },
@@ -131,6 +132,10 @@ class CyberTimerRow extends LitElement {
       this.renderRoot.querySelector('.expand, header button, .open, .primary')?.focus({ preventScroll: true });
     }
     if (this.open && this._timer && this._timer.state !== 'idle') this._toggle(false);
+    if (this._theme !== this._shownTheme) {
+      this._shownTheme = this._theme;
+      this.dispatchEvent(new CustomEvent('theme-change', { detail: this._theme }));
+    }
     if (this._timer?.state === 'active' && this.isConnected) this._startTicking();
     else this._stopTicking();
     clearTimeout(this._alarmEnd);
@@ -192,13 +197,10 @@ class CyberTimerRow extends LitElement {
 
   render() {
     if (!this.config || !this.hass) return nothing;
-    const { theme, time_format: format, done_text: doneText, display_only: displayOnly } = this.config;
-    const look = THEMES[theme];
-    const shell = `row ${themeClasses(theme, this.hass)}`;
-
+    const { time_format: format, done_text: doneText, display_only: displayOnly } = this.config;
     const timer = this._timer;
     if (!timer || timer.state === 'unavailable') {
-      return html`<div class="${shell} ready">
+      return html`<div class="row ${themeClasses(this.frame, this.hass)} ready">
         <p class="missing">${timer ? 'Timer unavailable' : 'Timer not found'}: ${this.entity}</p>
       </div>`;
     }
@@ -208,6 +210,10 @@ class CyberTimerRow extends LitElement {
     const remaining = idle ? duration : remainingSeconds(timer, this._now);
     const progress = duration ? Math.min(1, remaining / duration) : 0;
     const phase = this._phase(timer, progress);
+    const theme = themeFor(this.config, phase);
+    const look = THEMES[theme];
+    const shell = `row ${themeClasses(theme, this.hass)} ${theme === this.frame ? '' : 'tile'}`;
+    this._theme = theme;
     const words = phase === 'ready' ? formatSetTime : formatTime;
     const value = phase === 'done' ? doneText : format === 'none' ? '' : words(remaining, format);
     const spoken = phase === 'done' ? doneText : `${PHASE_LABEL[phase]}, ${words(remaining, 'minutes')}`;
@@ -425,6 +431,11 @@ class CyberTimerRow extends LitElement {
         color: var(--text);
         font-family: var(--font, inherit);
         font-weight: 500;
+      }
+      /* In another theme than the card around it: a tile of its own. */
+      .row.tile {
+        background: var(--tile);
+        border: var(--line, 1px) solid var(--edge);
       }
       /* Always side by side: picture on the left, words and buttons on the right. */
       .layout {

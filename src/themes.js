@@ -11,11 +11,40 @@ export const THEMES = {
 
 export const DEFAULT_THEME = 'home-assistant';
 
+/** The setting that gives each status its own theme. Ready uses "theme". */
+export const STATUS_THEMES = {
+  running: 'theme_running',
+  notice: 'theme_almost_done',
+  paused: 'theme_paused',
+  done: 'theme_finished',
+};
+
+/** The theme for a status. Once started, a status without its own theme looks like "running". */
+export const themeFor = (config, phase) =>
+  phase === 'ready' ? config.theme : config[STATUS_THEMES[phase]] || config.theme_running || config.theme;
+
 /** The classes that switch the colours and corners below on. */
 export const themeClasses = (theme, hass) =>
   [theme, THEMES[theme].cut ? 'cut' : '', hass.themes?.darkMode ? 'dark' : 'light'].join(' ');
 
 export const themeTokens = css`
+  /* A timer can sit in a card with another theme. Whatever only some themes set is cleared
+     first, so that nothing leaks in from the card. */
+  .home-assistant,
+  .subtle-cyberpunk,
+  .vibrant-cyberpunk {
+    --button-radius: initial;
+    --control-edge: initial;
+    --field-radius: initial;
+    --line: initial;
+    --primary-edge: initial;
+    --primary-text: initial;
+    --rim: initial;
+    --font: initial;
+    --cut-size: initial;
+    --button-cut: initial;
+  }
+
   .home-assistant {
     --divider: var(--edge);
     --tile: var(--ha-card-background, var(--card-background-color, #fff));

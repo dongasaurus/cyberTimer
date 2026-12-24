@@ -4,7 +4,7 @@ A calm visual countdown for Home Assistant. A disc shrinks as time passes, so a 
 
 One card can hold several timers. Waiting timers are one short line each. A running timer grows to full size, so it stands out.
 
-Short on space? Turn on **Shrink when not in use**. The card then shows only the disc, the title and the time left. Tap it to get everything back. It shrinks again 10 seconds after the last tap, but never while someone is typing.
+Short on space? Turn on **Shrink when not in use**. The card then shows only the disc, the title and the time left. Tap it to get everything back. It shrinks again when you tap somewhere else on the page, or 10 seconds after the last tap. While someone is typing a time or title, it waits a minute.
 
 Built for children who benefit from visual timers, including autistic children:
 
@@ -32,6 +32,18 @@ Both are remembered for the Home Assistant login that set them.
 | Subtle Cyberpunk (dark and light) | `subtle-cyberpunk` |
 | Vibrant Cyberpunk (always dark) | `vibrant-cyberpunk` |
 
+The theme can change with the timer. In the card's settings, open **Change theme with the timer status**. For example, subtle when ready and vibrant once started:
+
+```yaml
+type: custom:cyber-timer-card
+entities:
+  - timer.story
+theme: subtle-cyberpunk
+theme_running: vibrant-cyberpunk
+```
+
+In a card with several timers, each timer follows its own status.
+
 All colours, the font and the corner sizes live in `src/themes.js`.
 
 ## Install
@@ -58,6 +70,8 @@ All of these are in the visual editor.
 | `entities` | required | The `timer.*` helpers to show, in order |
 | `theme` | `home-assistant` | See above |
 | `presets` | `[5, 10, 15, 30]` | Quick times in minutes. `[]` hides them |
+| `theme_running` | same as `theme` | Theme once the timer is started |
+| `theme_almost_done`, `theme_paused`, `theme_finished` | same as `theme_running` | Themes for those stages |
 | `compact` | `false` | `true` shrinks the card when it is not in use. Tap it to open |
 | `show_names` | `false` | `true` uses each timer's name as its title, until one is set on the card |
 | `lock_title` | `false` | `true` stops titles being changed on the card |

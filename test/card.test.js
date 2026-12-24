@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../src/card.js';
-import { THEMES } from '../src/themes.js';
+import { THEMES, themeTokens } from '../src/themes.js';
 
 const START = Date.parse('2026-01-01T10:00:00Z');
 let card, callService, saved, watchers, history;
@@ -444,6 +444,63 @@ describe('compact', () => {
     expect([small(), text('.name')]).toEqual([true, 'Ba']);
   });
 
+  it('does not stay open for ever after a tap on the time or title box', async () => {
+    await show('idle');
+    for (const open of [() => query('.stepper input').focus(), () => press('Add a title')]) {
+      await tap();
+      await open();
+      await wait(59_000);
+      expect(small()).toBe(false);
+      await wait(1100);
+      expect(small()).toBe(true);
+    }
+  });
+
+  describe('a tap somewhere else', () => {
+    const pointer = (type, target = document.body) => target.dispatchEvent(new Event(type, { bubbles: true, composed: true }));
+    const tapAt = (target) => ['pointerdown', 'pointerup'].forEach((type) => pointer(type, target));
+
+    it('shrinks the card, once the tap has landed', async () => {
+      await active(300);
+      await tap();
+      tapAt(document.body);
+      await wait(400);
+      expect(small()).toBe(false);
+      await wait(200);
+      expect(small()).toBe(true);
+    });
+
+    it('keeps what was typed, also on a touch screen', async () => {
+      await show('idle');
+      await tap();
+      await press('Add a title');
+      query('.title-field input').value = 'Bath';
+      tapAt(document.body);
+      query('.title-field input').blur(); // touch screens move the focus after the tap
+      await wait(600);
+      expect([small(), text('.name')]).toEqual([true, 'Bath']);
+    });
+
+    it('does not count scrolling, or a tap on the card itself', async () => {
+      await active(300);
+      await tap();
+      pointer('pointerdown');
+      pointer('pointercancel');
+      tapAt(query('.dial'));
+      await wait(1000);
+      expect(small()).toBe(false);
+    });
+
+    it('is forgotten if the card is tapped again at once', async () => {
+      await active(300);
+      await tap();
+      tapAt(document.body);
+      query('.dial').dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }));
+      await wait(1000);
+      expect(small()).toBe(false);
+    });
+  });
+
   it('keeps "All done", the clock and the bars, and a tap stops the bars', async () => {
     await active(1);
     await wait(1000);
@@ -461,6 +518,61 @@ describe('compact', () => {
     saved = { title: 'Bath' };
     await show('paused', { remaining: '0:05:00' });
     expect([text('.name'), text('.value'), text('.label')]).toEqual(['Bath', '5 min', 'Paused']);
+  });
+});
+
+describe('theme by status', () => {
+  const SUBTLE = 'subtle-cyberpunk', VIBRANT = 'vibrant-cyberpunk', PLAIN = 'home-assistant';
+  const themeOf = (element) => Object.keys(THEMES).find((theme) => element.classList.contains(theme));
+  const rowTheme = (row = 0) => themeOf(query('.row', row));
+  const frame = () => themeOf(card.shadowRoot.querySelector('ha-card'));
+  const framed = (row) => query('.row', row).classList.contains('tile');
+  const seen = async (config) => {
+    card.setConfig({ entity: 'timer.t', theme: SUBTLE, ...config });
+    const themes = [];
+    for (const state of [() => show('idle'), () => active(300), () => active(60), () => show('paused', { remaining: '0:05:00' }), () => active(0), () => show('idle')]) {
+      await state();
+      expect(frame()).toBe(rowTheme()); // a single timer takes the whole card with it
+      themes.push(rowTheme());
+    }
+    return themes;
+  };
+
+  it('keeps one theme unless asked', async () => {
+    expect(new Set(await seen({}))).toEqual(new Set([SUBTLE]));
+  });
+
+  it('uses the running theme from Start until the end', async () => {
+    const [ready, ...started] = await seen({ theme_running: VIBRANT });
+    expect(ready).toBe(SUBTLE);
+    expect(new Set(started.slice(0, 4))).toEqual(new Set([VIBRANT]));
+  });
+
+  it('can differ for every stage', async () => {
+    const themes = await seen({ theme_running: VIBRANT, theme_almost_done: PLAIN, theme_paused: SUBTLE, theme_finished: PLAIN });
+    expect(themes.slice(0, 5)).toEqual([SUBTLE, VIBRANT, PLAIN, SUBTLE, PLAIN]);
+  });
+
+  it('gives each timer its own theme when there are several', async () => {
+    card.setConfig({ entities: ['timer.t', 'timer.b'], theme: SUBTLE, theme_running: VIBRANT });
+    const running = helper('active', { finishes_at: new Date(Date.now() + 300_000).toISOString() });
+    await showAll({ 'timer.t': running, 'timer.b': helper('idle') });
+    expect([frame(), rowTheme(0), rowTheme(1), framed(0), framed(1)]).toEqual([SUBTLE, VIBRANT, SUBTLE, true, false]);
+    await showAll({ 'timer.t': running, 'timer.b': running });
+    expect([frame(), framed(0), framed(1)]).toEqual([VIBRANT, false, false]);
+  });
+
+  it('lets no colour leak from the card into a timer with another theme', () => {
+    const rules = [...themeTokens.cssText.replace(/\/\*[^]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .map(([, selector, body]) => [selector.split(',').map((one) => one.trim()), body.match(/--[\w-]+(?=:)/g) ?? []]);
+    const setBy = (theme) => rules.filter(([selectors]) => selectors.includes(`.${theme}`)).flatMap(([, tokens]) => tokens);
+    const all = new Set([...Object.keys(THEMES), 'cut'].flatMap(setBy));
+    for (const theme of Object.keys(THEMES)) expect([...all].filter((token) => !setBy(theme).includes(token)), theme).toEqual([]);
+  });
+
+  it('accepts an emptied setting and refuses an unknown theme', () => {
+    expect(() => card.setConfig({ entity: 'timer.t', theme: '', theme_running: undefined, theme_paused: '' })).not.toThrow();
+    expect(() => card.setConfig({ entity: 'timer.t', theme_running: 'pink' })).toThrow('Unknown theme "pink"');
   });
 });
 
